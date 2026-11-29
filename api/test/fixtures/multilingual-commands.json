@@ -1,0 +1,37 @@
+[
+  {"language":"hi-IN","text":"रमेश को पाँच सौ रुपये उधार दिए","expected":{"kind":"transaction","action":"credit","amount":500,"customerName":"रमेश","paymentMethod":"Cash"}},
+  {"language":"hi-IN","text":"आज एक हजार दो सौ रुपये की नकद बिक्री हुई","expected":{"kind":"transaction","action":"sale","amount":1200,"customerName":"","paymentMethod":"Cash"}},
+  {"language":"hi-IN","text":"सीता से तीन सौ रुपये UPI से मिले","expected":{"kind":"transaction","action":"payment","amount":300,"customerName":"सीता","paymentMethod":"UPI"}},
+  {"language":"hi-IN","text":"रमेश का बकाया कितना है?","expected":{"kind":"query","query":"customer-balance","customerName":"रमेश"}},
+  {"language":"hi-IN","text":"आज की कुल बिक्री कितनी है?","expected":{"kind":"query","query":"today-sales","customerName":null}},
+
+  {"language":"mr-IN","text":"रमेशला पाचशे रुपये उधार दिले","expected":{"kind":"transaction","action":"credit","amount":500,"customerName":"रमेश","paymentMethod":"Cash"}},
+  {"language":"mr-IN","text":"आज एक हजार दोनशे रुपयांची रोख विक्री झाली","expected":{"kind":"transaction","action":"sale","amount":1200,"customerName":"","paymentMethod":"Cash"}},
+  {"language":"mr-IN","text":"सीताकडून तीनशे रुपये UPI ने मिळाले","expected":{"kind":"transaction","action":"payment","amount":300,"customerName":"सीता","paymentMethod":"UPI"}},
+  {"language":"mr-IN","text":"रमेशची बाकी किती आहे?","expected":{"kind":"query","query":"customer-balance","customerName":"रमेश"}},
+  {"language":"mr-IN","text":"आजची एकूण विक्री किती झाली?","expected":{"kind":"query","query":"today-sales","customerName":null}},
+
+  {"language":"bn-IN","text":"রহিমকে পাঁচশো টাকা বাকিতে দিলাম","expected":{"kind":"transaction","action":"credit","amount":500,"customerName":"রহিম","paymentMethod":"Cash"}},
+  {"language":"bn-IN","text":"আজ এক হাজার দুইশো টাকার নগদ বিক্রি হলো","expected":{"kind":"transaction","action":"sale","amount":1200,"customerName":"","paymentMethod":"Cash"}},
+  {"language":"bn-IN","text":"সীতার কাছ থেকে তিনশো টাকা UPI-তে পেলাম","expected":{"kind":"transaction","action":"payment","amount":300,"customerName":"সীতা","paymentMethod":"UPI"}},
+  {"language":"bn-IN","text":"রহিমের কাছে কত টাকা বাকি আছে?","expected":{"kind":"query","query":"customer-balance","customerName":"রহিম"}},
+  {"language":"bn-IN","text":"আজ মোট বিক্রি কত?","expected":{"kind":"query","query":"today-sales","customerName":null}},
+
+  {"language":"ta-IN","text":"ரமேஷுக்கு ஐநூறு ரூபாய் கடனாக கொடுத்தேன்","expected":{"kind":"transaction","action":"credit","amount":500,"customerName":"ரமேஷ்","paymentMethod":"Cash"}},
+  {"language":"ta-IN","text":"இன்று ஆயிரத்து இருநூறு ரூபாய் ரொக்க விற்பனை செய்தேன்","expected":{"kind":"transaction","action":"sale","amount":1200,"customerName":"","paymentMethod":"Cash"}},
+  {"language":"ta-IN","text":"சீதாவிடமிருந்து முன்னூறு ரூபாய் UPI மூலம் பெற்றேன்","expected":{"kind":"transaction","action":"payment","amount":300,"customerName":"சீதா","paymentMethod":"UPI"}},
+  {"language":"ta-IN","text":"ரமேஷிடம் எவ்வளவு பாக்கி உள்ளது?","expected":{"kind":"query","query":"customer-balance","customerName":"ரமேஷ்"}},
+  {"language":"ta-IN","text":"இன்றைய மொத்த விற்பனை எவ்வளவு?","expected":{"kind":"query","query":"today-sales","customerName":null}},
+
+  {"language":"gu-IN","text":"રમેશને પાંચસો રૂપિયા ઉધાર આપ્યા","expected":{"kind":"transaction","action":"credit","amount":500,"customerName":"રમેશ","paymentMethod":"Cash"}},
+  {"language":"gu-IN","text":"આજે બારસો રૂપિયાની રોકડ વેચાણ થઈ","expected":{"kind":"transaction","action":"sale","amount":1200,"customerName":"","paymentMethod":"Cash"}},
+  {"language":"gu-IN","text":"સીતાથી ત્રણસો રૂપિયા UPI દ્વારા મળ્યા","expected":{"kind":"transaction","action":"payment","amount":300,"customerName":"સીતા","paymentMethod":"UPI"}},
+  {"language":"gu-IN","text":"રમેશના કેટલા રૂપિયા બાકી છે?","expected":{"kind":"query","query":"customer-balance","customerName":"રમેશ"}},
+  {"language":"gu-IN","text":"આજનું કુલ વેચાણ કેટલું છે?","expected":{"kind":"query","query":"today-sales","customerName":null}},
+
+  {"language":"en-IN","text":"Gave Ramesh five hundred rupees on credit","expected":{"kind":"transaction","action":"credit","amount":500,"customerName":"Ramesh","paymentMethod":"Cash"}},
+  {"language":"en-IN","text":"Recorded a cash sale of twelve hundred rupees today","expected":{"kind":"transaction","action":"sale","amount":1200,"customerName":"","paymentMethod":"Cash"}},
+  {"language":"en-IN","text":"Received three hundred rupees by UPI from Sita","expected":{"kind":"transaction","action":"payment","amount":300,"customerName":"Sita","paymentMethod":"UPI"}},
+  {"language":"en-IN","text":"What is Ramesh's outstanding balance?","expected":{"kind":"query","query":"customer-balance","customerName":"Ramesh"}},
+  {"language":"en-IN","text":"What were today's total sales?","expected":{"kind":"query","query":"today-sales","customerName":null}}
+]

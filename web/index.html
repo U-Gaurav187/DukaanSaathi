@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10261f">
+  <meta name="description" content="DukaanSaathi is a voice-first ledger for Indian small shops. Speak a sale, udhaar or collection, review it, then save it.">
+  <title>DukaanSaathi — Voice ledger for local shops</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="/config.js"></script>
+  <script defer src="/voice-core.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#voice" aria-label="DukaanSaathi home">
+        <span class="brand-mark">द</span>
+        <span><strong>DukaanSaathi</strong><small>VOICE LEDGER</small></span>
+      </a>
+      <div class="workspace-card">
+        <span class="store-avatar">क</span>
+        <span class="workspace-copy"><strong id="shopName">Kirana Demo Store</strong><small id="workspaceSubtitle">Sample workspace</small></span>
+        <span class="demo-dot" id="demoDot" title="Demo data"></span>
+      </div>
+      <nav class="nav-list" aria-label="Primary navigation">
+        <p class="nav-label">YOUR WORKSPACE</p>
+        <button class="nav-item active" data-view="voice"><span class="nav-icon">⌁</span><span>Voice ledger</span><span class="nav-live">CORE</span></button>
+        <button class="nav-item" data-view="activity"><span class="nav-icon">↔</span><span>Activity</span><span class="nav-count" id="activityCount">0</span></button>
+        <button class="nav-item" data-view="customers"><span class="nav-icon">♙</span><span>Customers</span></button>
+        <button class="nav-item" data-view="pos"><span class="nav-icon">▤</span><span>Billing / POS</span></button>
+        <button class="nav-item" data-view="inventory"><span class="nav-icon">▦</span><span>Inventory</span></button>
+        <button class="nav-item" data-view="reports"><span class="nav-icon">▥</span><span>Reports & expenses</span></button>
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span><span>Shop settings & data</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-mini"><span class="privacy-icon">◈</span><div><strong>Review before save</strong><p>Every money entry needs your confirmation.</p></div></div>
+        <button class="nav-item reset-item" id="resetDemoBtn"><span class="nav-icon">↻</span><span>Reset demo data</span></button>
+        <div class="side-foot"><span class="avatar">DS</span><span><strong id="accountSideSummary">Demo workspace</strong><small id="dataModeSummary">Data stays in this browser</small></span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="menu-button" id="menuBtn" aria-label="Toggle navigation">☰</button>
+        <div class="crumb"><span>DUKAANSAATHI</span><i>/</i><strong id="crumbTitle">Voice ledger</strong></div>
+        <div class="top-actions"><details class="account-menu" id="accountMenu"><summary id="accountSummary">Connect shop</summary><div class="account-panel"><p id="authMessage">Sign in to create a shop workspace and sync across devices. Local demo mode works without an account.</p><form id="authForm"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required maxlength="254"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="8" maxlength="128"><div class="account-actions"><button type="submit" id="signInBtn">Sign in</button><button type="button" id="signUpBtn">Create account</button></div></form><div id="workspacePane" class="hidden"><label for="shopSelect">Shop workspace</label><select id="shopSelect"><option value="">Choose a shop</option></select><form id="createShopForm"><label for="newShopName">Create shop</label><input id="newShopName" type="text" maxlength="100" placeholder="e.g. Shree General Stores" required><button type="submit">Create workspace</button></form><div id="invitePane" class="hidden"><form id="inviteForm"><label for="inviteEmail">Invite teammate by email</label><input id="inviteEmail" type="email" maxlength="254" placeholder="teammate@example.com" required><select id="inviteRole"><option value="staff">Staff</option><option value="manager">Manager (owner only)</option></select><button type="submit">Create secure invite link</button></form><p id="inviteResult" class="invite-result" aria-live="polite"></p></div><button type="button" id="signOutBtn" class="account-signout">Sign out</button></div><span class="sync-status" id="syncStatus">Local demo · not cloud-synced</span></div></details><a class="watch-demo-link" href="/DukaanSaathi-Demo-Video.mp4" target="_blank" rel="noopener noreferrer">▶ <span>Watch voice-ledger preview</span></a><span class="demo-badge"><span></span> <span id="appModeBadge">LOCAL DEMO</span></span><button class="icon-button" id="exportBtn" title="Download ledger backup" aria-label="Download ledger backup">↓</button></div>
+      </header>
+
+      <section class="view active" id="view-voice" aria-labelledby="pageTitle">
+        <div class="page-heading">
+          <div><div class="eyebrow">A BETTER WAY TO KEEP THE LEDGER</div><h1 id="pageTitle">Your shop, <em>understood.</em></h1><p>Say what happened at the counter. DukaanSaathi turns it into a clear ledger entry.</p></div>
+          <div class="heading-note"><span class="note-check">✓</span><span><strong>Nothing saves silently</strong><small>Review → Confirm → Saved</small></span><button class="secondary-button" id="speakShopSummary" type="button">◖ Speak shop summary</button></div>
+        </div>
+
+        <section class="voice-card" aria-labelledby="voiceTitle">
+          <div class="voice-card-head">
+            <div><span class="section-kicker"><span class="pulse"></span> VOICE-FIRST LEDGER</span><h2 id="voiceTitle">Tell me what happened.</h2><p>Sales, customer udhaar, payments, stock updates and itemised product sales — in the words you already use.</p></div>
+            <div class="voice-orb" aria-hidden="true"><span class="orb-ring ring-a"></span><span class="orb-ring ring-b"></span><span class="orb-core">⌁</span></div>
+          </div>
+          <div class="composer">
+            <label class="sr-only" for="commandInput">Speak or type a shop update</label>
+            <input id="commandInput" autocomplete="off" maxlength="240" placeholder="e.g. Ramesh ko 500 rupaye udhaar diya" />
+            <button class="mic-button" id="micBtn" type="button" aria-label="Start voice input" title="Use browser speech recognition"><span>●</span><small>Speak</small></button>
+            <button class="understand-button" id="understandBtn" type="button">Understand <span>→</span></button>
+          </div>
+          <div class="composer-meta"><span id="inputStatus" aria-live="polite">Type a command or use the microphone.</span><label for="voiceLanguage">Language <select id="voiceLanguage"><option value="unknown" selected>Auto-detect</option><option value="hi-IN">Hindi</option><option value="en-IN">English (India)</option><option value="mr-IN">Marathi</option><option value="bn-IN">Bengali</option><option value="ta-IN">Tamil</option><option value="gu-IN">Gujarati</option></select></label></div>
+          <div class="privacy-inline"><span>ⓘ</span><p><strong>Voice & AI privacy:</strong> when the dedicated option is configured, recorded audio is uploaded to the DukaanSaathi server and forwarded to Sarvam for transcription; the audio is held in memory for that request, not saved by this app. The transcript is sent to the configured LLM to extract a structured ledger action. Provider processing and retention are governed by their terms. If dedicated transcription is unavailable, the browser speech service is used and may process audio remotely. Typed commands do not use the microphone.</p></div>
+          <div class="example-area"><div class="example-head"><span>TRY A REAL SHOP PHRASE</span><span>Tap to load</span></div><div class="example-chips">
+            <button data-command="Ramesh ko 500 rupaye udhaar diya" data-lang="en-IN">Hinglish · Add udhaar</button>
+            <button data-command="Aaj 1200 rupaye cash sale hui" data-lang="en-IN">Hinglish · Record sale</button>
+            <button data-command="Ramesh se 300 rupaye vasool hue" data-lang="en-IN">Hinglish · Collect</button>
+            <button data-command="रमेश को पाँच सौ रुपये उधार दिए" data-lang="hi-IN">Hindi · उधार</button>
+            <button data-command="रमेशला पाचशे रुपये उधार दिले" data-lang="mr-IN">Marathi · उधार</button>
+            <button data-command="रमेशकडून ३०० रुपये मिळाले" data-lang="mr-IN">Marathi · पैसे मिळाले</button>
+            <button data-command="आज १२०० रुपयांची रोख विक्री झाली" data-lang="mr-IN">Marathi · विक्री</button>
+            <button data-command="রহিমকে পাঁচশো টাকা বাকিতে দিলাম" data-lang="bn-IN">Bengali · বাকি</button>
+            <button data-command="ரமேஷுக்கு ஐநூறு ரூபாய் கடனாக கொடுத்தேன்" data-lang="ta-IN">Tamil · கடன்</button>
+            <button data-command="રમેશને પાંચસો રૂપિયા ઉધાર આપ્યા" data-lang="gu-IN">Gujarati · ઉધાર</button>
+            <button data-command="Gave Ramesh five hundred rupees on credit" data-lang="en-IN">English · Credit</button>
+            <button data-command="2 kg Basmati rice becha" data-lang="en-IN">Voice POS · Item sale</button>
+            <button data-command="10 kg Basmati rice stock mein add karo" data-lang="en-IN">Voice inventory · Stock in</button>
+            <button data-command="Dukaan ka 450 rupaye bijli bill diya" data-lang="en-IN">Voice expense · Electricity</button>
+            <button data-command="What should I reorder?" data-lang="en-IN">Voice query · Reorder advice</button>
+          </div><div class="language-proof"><strong>Multilingual support target</strong><span class="proof-chip">Hindi</span><span class="proof-chip">Marathi</span><span class="proof-chip">Bengali</span><span class="proof-chip">Tamil</span><span class="proof-chip">Gujarati</span><span class="proof-chip">English</span><small>Sarvam transcription and multilingual intent extraction are configured for these languages. Amounts stated in digits or supported number words are checked against the transcript. Native-speaker speech accuracy sign-off is still pending; no accuracy score is claimed.</small></div></div>
+        </section>
+
+        <section class="review-panel hidden" id="reviewPanel" aria-live="polite">
+          <div class="review-top"><div><span class="section-kicker">CHECK THIS BEFORE IT'S SAVED</span><h3 id="reviewTitle">Here's what I understood</h3></div><button class="close-button" id="cancelReview" aria-label="Cancel review">×</button></div>
+          <p class="source-line" id="reviewSource"></p>
+          <div class="parsed-grid" id="parsedFields"></div>
+          <div class="review-actions"><span>Nothing has been added to the ledger yet.</span><div><button class="secondary-button" id="editEntry">Edit text</button><button class="confirm-button" id="confirmEntry">Confirm & save <span>✓</span></button></div></div>
+        </section>
+
+        <section class="review-panel sync-conflict-panel hidden" id="syncConflictPanel" aria-live="polite">
+          <div class="review-top"><div><span class="section-kicker">OFFLINE SYNC NEEDS ATTENTION</span><h3>Entries kept on this device</h3><p class="source-line">These writes were rejected by the server and have not been automatically retried. Export a copy, check the cloud ledger, then remove the local pending copy before entering a corrected record. A 409 can indicate an existing server entry with a different payload.</p></div><strong id="syncConflictCount">0</strong></div>
+          <div class="sync-conflict-list" id="syncConflictList"></div>
+        </section>
+
+        <section class="answer-panel hidden" id="answerPanel" aria-live="polite">
+          <div class="answer-symbol">✦</div><div class="answer-copy"><span class="section-kicker">FROM YOUR LEDGER</span><h3 id="answerTitle">Answer</h3><p id="answerText"></p></div><button class="speak-button" id="speakAnswer" type="button">◖ Speak back</button>
+        </section>
+
+        <section class="metrics-grid" aria-label="Ledger summary">
+          <article class="metric-card metric-sales"><div class="metric-label"><span class="metric-icon">↗</span> SALES RECORDED TODAY</div><strong id="todaySales">₹0</strong><small>Sales entered through the voice ledger</small></article>
+          <article class="metric-card metric-credit"><div class="metric-label"><span class="metric-icon">◷</span> CUSTOMER UDHAAR</div><strong id="outstanding">₹0</strong><small><span id="customerCount">0</span> customers with a balance</small></article>
+          <article class="metric-card metric-collections"><div class="metric-label"><span class="metric-icon">↓</span> COLLECTED TODAY</div><strong id="collectedToday">₹0</strong><small>Payments recorded today</small></article>
+          <article class="metric-card metric-expenses"><div class="metric-label"><span class="metric-icon">↘</span> EXPENSES TODAY</div><strong id="todayExpenses">₹0</strong><small>Recorded business outflow</small></article>
+        </section>
+
+        <section class="bottom-grid">
+          <article class="surface-card recent-card"><div class="surface-heading"><div><span class="section-kicker">LATEST ENTRIES</span><h3>Recent activity</h3></div><button class="link-button" data-open="activity">View all →</button></div><div class="entry-list" id="recentEntries"></div><div class="empty-state hidden" id="recentEmpty">Your confirmed ledger entries will appear here.</div></article>
+          <article class="surface-card prompt-card"><span class="section-kicker">ASK YOUR LEDGER</span><h3>Get a quick answer.</h3><p>Ask about a customer balance, today's sales, best sellers or stock to reorder. It reads only saved records.</p><div class="question-stack"><button data-command="Ramesh ka udhaar kitna hai?">“Ramesh ka udhaar kitna hai?” <span>→</span></button><button data-command="Aaj ki sales kitni hui?">“Aaj ki sales kitni hui?” <span>→</span></button><button data-command="Total outstanding udhaar kitna hai?">“Total outstanding kitna hai?” <span>→</span></button><button data-command="What are my top selling products?">“Top selling products?” <span>→</span></button><button data-command="What should I reorder?">“What should I reorder?” <span>→</span></button></div></article>
+        </section>
+        <div class="ops-grid dashboard-ops"><article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">CUSTOMER FOLLOW-UPS</span><h3>People with pending dues</h3></div><button class="link-button" data-open="customers">Customers →</button></div><div id="dashboardFollowups" class="ops-list">No outstanding balances.</div></article><article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">STOCK WATCH</span><h3>Reorder reminders</h3></div><button class="link-button" data-open="inventory">Inventory →</button></div><div id="dashboardLowStock" class="ops-list">No products need restocking.</div></article></div>
+        <footer class="page-footer"><span>DUKAANSAATHI · FULL SHOP WORKSPACE</span><span>Voice, ledger, POS, inventory, reports and offline sync</span></footer>
+      </section>
+
+      <section class="view" id="view-activity" aria-labelledby="activityTitle">
+        <div class="page-heading compact-heading"><div><div class="eyebrow">THE RECORD, NOT THE MEMORY</div><h1 id="activityTitle">Business <em>activity.</em></h1><p>Search and filter sales, udhaar, collections, expenses, purchases and stock movements.</p></div><div class="activity-controls"><input id="activitySearch" class="ops-search" placeholder="Search name, note or type"><select id="activityFilter" aria-label="Filter activity"><option value="all">All activity</option><option value="sale">Sales</option><option value="credit">Udhaar</option><option value="payment">Collections</option><option value="expense">Expenses</option><option value="purchase">Purchases</option><option value="stock-in">Stock added</option><option value="stock-out">Stock removed</option></select></div></div>
+        <article class="surface-card full-card"><div class="surface-heading"><div><span class="section-kicker">CONFIRMED ENTRIES</span><h3>Activity log</h3></div><span class="soft-count" id="allEntryCount">0 entries</span></div><div class="entry-list activity-list" id="allEntries"></div><div class="empty-state hidden" id="activityEmpty">No entries yet. Return to the voice ledger to record one.</div></article>
+        <footer class="page-footer"><span>DUKAANSAATHI · VOICE LEDGER CORE</span><span>Local browser data</span></footer>
+      </section>
+
+      <section class="view" id="view-customers" aria-labelledby="customersTitle">
+        <div class="page-heading compact-heading"><div><div class="eyebrow">CLEAR CUSTOMER BALANCES</div><h1 id="customersTitle">People who <em>trust your shop.</em></h1><p>Udhaar and collections stay connected to the customer who matters.</p></div></div>
+        <div class="customer-layout"><article class="surface-card customer-list-card"><div class="surface-heading"><div><span class="section-kicker">CUSTOMER LEDGER</span><h3>Customers</h3></div><span class="soft-count" id="customerTotal">0 people</span></div><form id="customerForm" class="customer-create-form"><label>Customer name<input id="newCustomerName" maxlength="100" required placeholder="Customer name"></label><label>Phone (optional)<input id="newCustomerPhone" type="tel" maxlength="16" placeholder="+919876543210"></label><label class="consent-row"><input id="newCustomerOptIn" type="checkbox"><span>Customer explicitly opted in to WhatsApp messages</span></label><button class="confirm-button" type="submit">Add customer</button></form><div id="customerList" class="customer-list"></div><div class="empty-state hidden" id="customersEmpty">Customers are added when you confirm their first udhaar or collection.</div></article><article class="surface-card customer-detail" id="customerDetail"><div class="empty-detail"><span>♙</span><h3>Select a customer</h3><p>Choose a customer to see their udhaar and payments.</p></div></article></div>
+        <footer class="page-footer"><span>DUKAANSAATHI · VOICE LEDGER CORE</span><span>Local browser data</span></footer>
+      </section>
+
+      <section class="view" id="view-pos" aria-labelledby="posTitle">
+        <div class="page-heading compact-heading"><div><div class="eyebrow">FAST COUNTER · LIVE STOCK CONTROL</div><h1 id="posTitle">Billing <em>/ POS.</em></h1><p>Build a bill from your product catalogue, take full or partial payment, or record the balance as customer udhaar.</p></div></div>
+        <div class="ops-grid">
+          <article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">PRODUCT CATALOGUE</span><h3>Add items to bill</h3></div></div>
+            <div class="ops-form-grid"><label>Find or scan SKU / barcode<input id="posSearch" autocomplete="off" placeholder="Type product or scan barcode, then Enter"></label><label>Product<select id="posProductSelect"><option value="">Load products first</option></select></label><label>Quantity<input id="posQuantity" type="number" min="0.001" step="0.001" value="1"></label></div>
+            <div class="ops-actions"><button class="confirm-button" id="posAddItem" type="button">Add to bill +</button><button class="secondary-button" id="posCameraScan" type="button">Scan with camera</button></div><video id="barcodeVideo" class="hidden barcode-video" playsinline muted></video>
+            <div class="ops-table-wrap"><table class="ops-table"><thead><tr><th>ITEM</th><th>QTY</th><th>PRICE</th><th>TOTAL</th><th></th></tr></thead><tbody id="posCartRows"><tr><td colspan="5">Your bill is empty.</td></tr></tbody></table></div>
+          </article>
+          <article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">CHECKOUT</span><h3>Payment summary</h3></div><span id="posBillStatus" class="soft-count">Draft</span></div>
+            <label>Customer (required when any balance is due)<input id="posCustomer" maxlength="100" placeholder="Customer name / walk-in"></label>
+            <div class="ops-form-grid"><label>Discount (₹)<input id="posDiscount" type="number" min="0" step="0.01" value="0"></label><label>Amount received (₹)<input id="posPaid" type="number" min="0" step="0.01" value="0"></label></div>
+            <label>Payment method<select id="posPaymentMethod"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank</option><option>Other</option></select></label>
+            <div class="ops-total-row"><span>Subtotal</span><strong id="posSubtotal">₹0.00</strong></div><div class="ops-total-row"><span>Bill total</span><strong id="posTotal">₹0.00</strong></div><div class="ops-total-row"><span>Balance due</span><strong id="posDue">₹0.00</strong></div>
+            <button class="confirm-button full-width" id="posCheckout" type="button" disabled>Confirm sale</button>
+            <p class="ops-note">Stock is reduced only after the server confirms the sale. Offline checkout is queued with an idempotency key and reconciled after reconnection.</p>
+          </article>
+        </div>
+        <article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">RECENT BILLS</span><h3>Sales history</h3></div><span id="posSalesCount" class="soft-count">0 bills</span></div><div class="ops-table-wrap"><table class="ops-table"><thead><tr><th>BILL</th><th>DATE</th><th>CUSTOMER</th><th>STATUS</th><th>PAID</th><th>DUE</th><th>TOTAL</th><th>RECEIPT</th></tr></thead><tbody id="posSalesRows"><tr><td colspan="8">No POS bills yet.</td></tr></tbody></table></div></article>
+      </section>
+
+      <section class="view" id="view-inventory" aria-labelledby="inventoryTitle">
+        <div class="page-heading compact-heading"><div><div class="eyebrow">KNOW WHAT'S ON YOUR SHELVES</div><h1 id="inventoryTitle">Product <em>inventory.</em></h1><p>Track SKUs, categories, purchase cost, selling price, available stock and reorder thresholds.</p></div></div>
+        <div class="metrics-grid ops-metrics"><article class="metric-card metric-sales"><div class="metric-label">PRODUCTS TRACKED</div><strong id="opsProductCount">0</strong><small>Active product catalogue</small></article><article class="metric-card metric-credit"><div class="metric-label">LOW-STOCK ITEMS</div><strong id="opsLowStockCount">0</strong><small>At or below reorder threshold</small></article><article class="metric-card metric-collections"><div class="metric-label">STOCK UNITS</div><strong id="opsStockUnits">0</strong><small>Combined tracked quantities</small></article></div>
+        <div class="ops-grid">
+          <article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">NEW PRODUCT</span><h3>Add to catalogue</h3></div></div>
+            <form id="productForm" class="ops-form-grid">
+              <label>Product name<input id="productName" required maxlength="120" placeholder="Basmati rice"></label><label>SKU / barcode<input id="productSku" maxlength="60" placeholder="Optional SKU"></label>
+              <label>Category<input id="productCategory" maxlength="80" value="General"></label><label>Unit<select id="productUnit"><option value="piece">Piece</option><option value="kg">Kilogram</option><option value="g">Gram</option><option value="litre">Litre</option><option value="ml">Millilitre</option><option value="pack">Pack</option><option value="box">Box</option><option value="dozen">Dozen</option><option value="metre">Metre</option></select></label>
+              <label>Purchase cost (₹)<input id="productCost" type="number" required min="0" step="0.01" value="0"></label><label>Selling price (₹)<input id="productPrice" type="number" required min="0" step="0.01"></label>
+              <label>Opening stock<input id="productStock" type="number" required min="0" step="0.001" value="0"></label><label>Low-stock alert at<input id="productReorder" type="number" required min="0" step="0.001" value="0"></label>
+              <button class="confirm-button" type="submit">Save product</button>
+            </form>
+          </article>
+          <article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">STOCK RECEIVING</span><h3>Record a supplier purchase</h3></div></div>
+            <form id="purchaseForm" class="ops-form-grid"><label>Supplier<input id="purchaseSupplier" maxlength="120" placeholder="Supplier name"></label><label>Product<select id="purchaseProduct"></select></label><label>Quantity<input id="purchaseQuantity" type="number" min="0.001" step="0.001" value="1"></label><label>Unit cost (₹)<input id="purchaseCost" type="number" min="0" step="0.01" value="0"></label><label>Note<input id="purchaseNote" maxlength="500" placeholder="Invoice / delivery note"></label><button class="confirm-button" type="submit">Record purchase & add stock</button></form>
+            <p class="ops-note">Purchase receipts increase stock and update product cost. Supplier invoices and GST input credits are not generated.</p>
+          </article>
+        </div>
+        <article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">PRODUCT CATALOGUE</span><h3>All products</h3></div><input id="inventorySearch" class="ops-search" placeholder="Search name, SKU or category"></div><div class="ops-table-wrap"><table class="ops-table"><thead><tr><th>PRODUCT</th><th>SKU</th><th>STOCK</th><th>COST</th><th>SELL</th><th>REORDER AT</th><th>ADJUST</th></tr></thead><tbody id="inventoryRows"><tr><td colspan="7">Add a product to begin inventory tracking.</td></tr></tbody></table></div></article>
+      </section>
+
+      <section class="view" id="view-reports" aria-labelledby="reportsTitle">
+        <div class="page-heading compact-heading"><div><div class="eyebrow">MAKE BETTER BUSINESS DECISIONS</div><h1 id="reportsTitle">Business <em>reports.</em></h1><p>Sales, estimated margin, expenses, top products and stock that needs attention.</p></div><label>Period<select id="reportPeriod"><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="month">This month</option></select></label></div>
+        <div class="metrics-grid ops-metrics"><article class="metric-card metric-sales"><div class="metric-label">SALES</div><strong id="reportSales">₹0</strong><small id="reportBills">0 bills</small></article><article class="metric-card metric-credit"><div class="metric-label">ESTIMATED POS GROSS PROFIT</div><strong id="reportGrossProfit">₹0</strong><small>POS bill revenue less POS item cost only; voice-ledger sales are excluded</small></article><article class="metric-card metric-collections"><div class="metric-label">EXPENSES</div><strong id="reportExpenses">₹0</strong><small id="reportNetProfit">Net estimate: ₹0</small></article></div>
+        <div class="ops-grid"><article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">SALES TREND</span><h3>Daily performance</h3></div></div><div class="ops-table-wrap"><table class="ops-table"><thead><tr><th>DATE</th><th>BILLS</th><th>SALES</th></tr></thead><tbody id="reportDailyRows"><tr><td colspan="3">No report data.</td></tr></tbody></table></div></article>
+          <article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">TOP PRODUCTS</span><h3>Most sold</h3></div></div><div class="ops-table-wrap"><table class="ops-table"><thead><tr><th>PRODUCT</th><th>QTY</th><th>REVENUE</th></tr></thead><tbody id="reportTopRows"><tr><td colspan="3">No product sales yet.</td></tr></tbody></table></div></article>
+          <article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">STOCK WATCH</span><h3>Reorder alerts</h3></div></div><div id="reportLowStock" class="ops-list">No low-stock alerts.</div></article>
+          <article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">EXPENSE MIX</span><h3>Recorded costs</h3></div></div><div id="reportExpenseBreakdown" class="ops-list">No expenses recorded.</div></article><article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">PAYMENT MIX</span><h3>How customers paid</h3></div></div><div id="reportPaymentMix" class="ops-list">No payment data.</div></article></div>
+        <article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">MONEY OUT</span><h3>Record a business expense</h3></div></div><form id="expenseForm" class="ops-form-grid"><label>Category<input id="expenseCategory" maxlength="80" required placeholder="Rent, electricity, transport…"></label><label>Amount (₹)<input id="expenseAmount" type="number" min="0.01" step="0.01" required></label><label>Vendor / payee<input id="expenseVendor" maxlength="120"></label><label>Payment method<select id="expenseMethod"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank</option><option>Other</option></select></label><label>Note<input id="expenseNote" maxlength="500"></label><button class="confirm-button" type="submit">Save expense</button></form></article>
+        <div class="ops-grid"><article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">PURCHASE HISTORY</span><h3>Supplier receipts</h3></div></div><div class="ops-table-wrap"><table class="ops-table"><thead><tr><th>DATE</th><th>SUPPLIER</th><th>ITEMS</th><th>TOTAL</th></tr></thead><tbody id="purchaseHistoryRows"><tr><td colspan="4">No purchases recorded.</td></tr></tbody></table></div></article><article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">EXPENSE HISTORY</span><h3>Money out</h3></div></div><div class="ops-table-wrap"><table class="ops-table"><thead><tr><th>DATE</th><th>CATEGORY</th><th>PAYEE</th><th>AMOUNT</th></tr></thead><tbody id="expenseHistoryRows"><tr><td colspan="4">No expenses recorded.</td></tr></tbody></table></div></article></div><article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">YOUR BUSINESS DATA</span><h3>Backup & restore</h3></div></div><div class="ops-actions"><button class="secondary-button" id="exportBusinessJson" type="button">Export full JSON backup</button><button class="secondary-button" id="exportBusinessCsv" type="button">Export CSV report</button><label class="secondary-button file-button" for="importBusinessJson">Restore JSON backup</label><input id="importBusinessJson" type="file" accept="application/json,.json" class="sr-only"><span class="ops-note">Export includes the current shop data. JSON restore is available for the local demo workspace; cloud-shop restore is intentionally disabled to avoid duplicate financial records.</span></div></article>
+      </section>
+
+      <section class="view" id="view-settings" aria-labelledby="settingsTitle">
+        <div class="page-heading compact-heading"><div><div class="eyebrow">YOUR SHOP, YOUR CONTROL</div><h1 id="settingsTitle">Shop settings <em>& data.</em></h1><p>Manage receipt details, business identity, member access and data portability.</p></div></div>
+        <div class="ops-grid">
+          <article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">SHOP PROFILE</span><h3>Business details</h3></div></div>
+            <form id="shopProfileForm" class="ops-form-grid"><label>Shop name<input id="profileShopName" maxlength="100" required></label><label>Owner name<input id="profileOwnerName" maxlength="80"></label><label>Business phone<input id="profilePhone" maxlength="20" type="tel"></label><label>GSTIN (optional)<input id="profileGstin" maxlength="15" placeholder="15-character GSTIN"></label><label class="wide-field">Shop address<textarea id="profileAddress" maxlength="240" rows="3"></textarea></label><button class="confirm-button" type="submit">Save shop profile</button></form>
+            <p class="ops-note">GSTIN is stored for business identification and receipt display only. This release does not calculate GST or issue statutory tax invoices.</p>
+          </article>
+          <article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">ACCESS CONTROL</span><h3>Shop members</h3></div></div><p>Use the account menu to invite staff or managers. Owner and manager actions remain protected by server-side role checks and shop-level PostgreSQL policies.</p><button class="secondary-button" type="button" id="openAccountSettings">Open account & team access</button><div id="profileRoleNote" class="ops-note">Profile editing is restricted to the shop owner.</div></article>
+        </div>
+        <article class="surface-card ops-card"><div class="surface-heading"><div><span class="section-kicker">AUDIT & PRIVACY</span><h3>Operational notes</h3></div></div><p>Customer contact numbers are encrypted at rest by the application. Financial and membership changes are audit-logged. Keep API keys on the server and enable database backups on the VPS.</p><p class="ops-note">Browser-local offline data is cached on the signed-in device. Do not use shared/public devices for financial information.</p></article>
+      </section>
+    </main>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+  <div class="modal-backdrop hidden" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetTitle"><div class="modal"><span class="modal-icon">↻</span><h2 id="resetTitle">Reset the sample ledger?</h2><p>This restores the original demo entries in this browser. Your downloaded backups are not affected.</p><div class="modal-actions"><button class="secondary-button" id="keepData">Keep current data</button><button class="confirm-button" id="confirmReset">Reset sample data</button></div></div></div>
+</body>
+</html>

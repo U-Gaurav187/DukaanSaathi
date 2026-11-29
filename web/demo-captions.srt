@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:09,000
+DukaanSaathi — a voice-first ledger for India's neighbourhood shops
+
+2
+00:00:09,000 --> 00:00:18,000
+Three everyday actions: sales · customer udhaar · collections
+
+3
+00:00:18,000 --> 00:00:28,000
+Say: “Ramesh ko 500 rupaye udhaar diya”
+
+4
+00:00:28,000 --> 00:00:38,000
+The phrase becomes structured fields: action · customer · amount · payment
+
+5
+00:00:38,000 --> 00:00:48,000
+Nothing is saved until the shopkeeper reviews and confirms
+
+6
+00:00:48,000 --> 00:00:58,000
+Ask: “Ramesh ka udhaar kitna hai?” — answered from confirmed entries
+
+7
+00:00:58,000 --> 00:01:08,000
+Marathi example: रमेशकडून ३०० रुपये मिळाले — payment received
+
+8
+00:01:08,000 --> 00:01:20,000
+Reusable core: voice/text → intent → validation → confirmation → speak-back
+
+9
+00:01:20,000 --> 00:01:21,000
+Browser speech may send audio to a provider; this demo does not claim on-device recognition

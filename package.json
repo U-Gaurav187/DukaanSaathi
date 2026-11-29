@@ -1,0 +1,36 @@
+{
+  "name": "dukaansaathi-server-ready",
+  "version": "1.2.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev:api": "node --env-file=.env --watch api/src/server.js",
+    "dev:web": "vite --config vite.config.js",
+    "build": "vite build --config vite.config.js",
+    "start": "node --env-file=.env api/src/server.js",
+    "test": "node --test api/test/*.test.js",
+    "evaluate:language": "node scripts/evaluate-language.mjs",
+    "smoke:deployment": "node scripts/smoke-deployment.mjs",
+    "verify:release": "node scripts/verify-release.mjs",
+    "check": "npm test && npm run verify:release"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "jose": "^6.0.10",
+    "multer": "^2.0.0",
+    "pg": "^8.14.1",
+    "rate-limit-redis": "^4.2.0",
+    "redis": "^4.7.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}
