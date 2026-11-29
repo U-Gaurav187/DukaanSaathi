@@ -1,0 +1,11 @@
+api/
+db/
+ops/
+scripts/
+submission/
+.github/
+*.md
+*.csv
+*.pdf
+Dockerfile
+docker-compose.yml
