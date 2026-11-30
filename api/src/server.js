@@ -41,7 +41,10 @@ if (process.env.NODE_ENV === 'production') {
 const app = express();
 const PORT = Number(process.env.PORT || 8080);
 const redisClient = process.env.REDIS_URL ? createClient({ url: process.env.REDIS_URL, socket: { connectTimeout: 5_000, reconnectStrategy: retries => Math.min(250 * 2 ** Math.min(retries, 6), 10_000) } }) : null;
-if (redisClient) redisClient.on('error', error => console.error('Shared rate-limit store error:', error.message));
+if (redisClient) {
+  redisClient.on('error', error => console.error('Shared rate-limit store error:', error.message));
+  if (!redisClient.isOpen) await redisClient.connect().catch(error => console.error('Redis connect error:', error.message));
+}
 const whatsappReady = () => Boolean(process.env.WHATSAPP_GRAPH_VERSION && process.env.WHATSAPP_PHONE_NUMBER_ID && process.env.WHATSAPP_ACCESS_TOKEN && process.env.WHATSAPP_TEMPLATE_NAME && process.env.WHATSAPP_TEMPLATE_LANGUAGE && process.env.WORKER_DATABASE_URL);
 const razorpayReady = () => Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET && process.env.RAZORPAY_WEBHOOK_SECRET && process.env.WEBHOOK_DATABASE_URL);
 const developmentOrigins = process.env.NODE_ENV === 'production' ? [] : ['http://localhost:5173', 'http://127.0.0.1:5173'];

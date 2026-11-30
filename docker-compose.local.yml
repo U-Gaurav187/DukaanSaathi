@@ -35,7 +35,7 @@ services:
     environment:
       VALKEY_PASSWORD: ${VALKEY_PASSWORD:-ddddddddddddddddeeeeeeeeeeeeeeeeffffffffffffffff0000000000000000}
     healthcheck:
-      test: ["CMD-SHELL", "VALKEYCLI_AUTH=$$VALKEY_PASSWORD valkey-cli ping | grep -q PONG"]
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$VALKEY_PASSWORD VALKEYCLI_AUTH=$$VALKEY_PASSWORD valkey-cli ping | grep -q PONG"]
       interval: 5s
       timeout: 3s
       retries: 20
