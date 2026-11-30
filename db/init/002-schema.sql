@@ -156,7 +156,7 @@ $$;
 
 ALTER TABLE shops ENABLE ROW LEVEL SECURITY;
 ALTER TABLE shops FORCE ROW LEVEL SECURITY;
-CREATE POLICY shops_select ON shops FOR SELECT USING (app_is_member(id));
+CREATE POLICY shops_select ON shops FOR SELECT USING (app_is_member(id) OR owner_user_id = app_current_user());
 CREATE POLICY shops_insert ON shops FOR INSERT WITH CHECK (id = app_current_shop() AND owner_user_id = app_current_user());
 CREATE POLICY shops_update ON shops FOR UPDATE USING (app_can_manage(id)) WITH CHECK (app_can_manage(id));
 

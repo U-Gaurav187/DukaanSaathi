@@ -3,6 +3,7 @@
 DukaanSaathi is a voice-first business workspace for small shops. It combines the original voice ledger prototype with customer accounts, POS billing, inventory, purchases, expenses, business reports, receipts, data export, team access, online payment links, WhatsApp follow-ups, and offline-first operation.
 
 > **Release Status:** **Verified Hackathon MVP (Release 1.2.1)**  
+> - **Live Web Demo**: **[https://dukh.vercel.app](https://dukh.vercel.app)**
 > - **83/83 Automated Tests Passed** (0 failures, covering 6 Indian languages, AES-256-GCM encryption, numeric precision, and transaction reversals).
 > - **Lockfile Generated & Committed**: Genuine reproducible `package-lock.json` with 0 security vulnerabilities.
 > - **Production Build Verified**: Clean Vite production bundle in `dist/`.

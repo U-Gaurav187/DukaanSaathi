@@ -89,3 +89,38 @@
 .metric-expenses .metric-icon{background:#f5e4df;color:#a74b35}
 
 .activity-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.activity-controls select{min-height:42px;padding:8px 12px;border:1px solid var(--line,#dce4de);border-radius:10px;background:var(--surface,#fff);color:inherit}.barcode-video{width:min(100%,420px);max-height:260px;border-radius:14px;background:#111;margin-top:10px}
+
+/* High-contrast readability & visual polish (WCAG AA/AAA) */
+:root { --ink:#0d1f18; --muted:#3c4f46; --line:#c9d7ce; --paper:#f2f5f2; --green:#12593b; --green-2:#19734d; }
+body { font-size:15px; color:var(--ink); }
+.crumb { font-size:11px; color:#4b5e54; }
+.crumb strong { color:#10261f; font-size:13px; }
+.eyebrow, .section-kicker { color:#2d5a45; font-size:11px; letter-spacing:1.2px; font-weight:800; }
+.page-heading p, .voice-card-head p, .prompt-card>p { color:#384b42; font-size:14px; line-height:1.55; }
+.voice-card, .surface-card, .metric-card { border-color:#cbd8cf; box-shadow:0 8px 24px rgba(16,38,31,.07); }
+.composer { border:1.5px solid #b5c9bc; background:#ffffff; }
+.composer input { font-size:15px; color:#0d1f18; font-weight:500; }
+.composer input::placeholder { color:#5a6e63; }
+.composer:focus-within { border-color:#12593b; box-shadow:0 0 0 3px rgba(18,89,59,.15); }
+.mic-button { border:1.5px solid #12593b; color:#12593b; font-weight:700; padding:0 14px; }
+.mic-button small { font-size:12px; font-weight:750; }
+.understand-button, .confirm-button { font-size:13px; font-weight:750; background:#12593b; }
+.composer-meta, .composer-meta select { color:#384b42; font-size:12px; font-weight:600; }
+.privacy-inline { background:#eef4f0; border-color:#cfdcd3; color:#32453c; }
+.privacy-inline p { font-size:12px; color:#32453c; }
+.privacy-inline strong { color:#0d1f18; }
+.example-head { color:#3c5247; font-size:11px; font-weight:800; }
+.example-chips button { font-size:12px; font-weight:600; color:#173529; border-color:#c2d2c7; padding:8px 13px; }
+.language-proof { color:#3c4f46; font-size:11px; }
+.language-proof small { color:#45594f; font-size:11px; }
+.metric-label { color:#384d43; font-size:11px; font-weight:800; }
+.metric-card>strong { color:#0d1f18; font-size:28px; }
+.metric-card>small { color:#45594f; font-size:12px; }
+.entry-main strong { font-size:13px; color:#0d1f18; }
+.entry-main small, .customer-name small, .source-line, .ops-note { color:#45594f; font-size:12px; }
+.entry-amount, .customer-balance, .customer-name strong { font-size:13px; }
+.question-stack button, .secondary-button, .receipt-mini { font-size:12px; font-weight:650; color:#153427; border-color:#c2d2c7; }
+.soft-count { font-size:11px; color:#234636; background:#e4efe7; }
+.page-footer { color:#4b5e54; font-size:11px; }
+.sidebar .nav-item { color:#d2e2d8; font-size:14px; font-weight:500; }
+.sidebar .nav-label, .workspace-copy small, .side-foot small, .privacy-mini p { color:#b2cabd; }

@@ -1405,3 +1405,5 @@ if (!authConfigured) {
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/service-worker.js').then(()=>scheduleBackgroundSync()).catch(error => console.warn('Offline app cache could not be enabled.', error)));
 }
+
+document.addEventListener('click', e => { const m = document.getElementById('accountMenu'); if (m && m.open && !m.contains(e.target)) m.open = false; });
