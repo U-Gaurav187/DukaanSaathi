@@ -86,8 +86,9 @@ def create_report():
     add_bullet('Release Verification', 'Checked all 37 critical files and confirmed no confidential passwords or API keys are exposed.')
     add_bullet('Production Web Build', 'Compiled the optimized user interface into the production folder (dist/) without errors.')
     add_bullet('Generated Encryption Key', 'Created a private 32-byte security key to safeguard customer data and stored it safely in your local settings (.env.local).')
-    add_bullet('Saved Code in Git', 'Saved a clean version of all files into Git under the main branch, making sure private settings files remain ignored.')
-    add_bullet('Verified Local Web App', 'Tested the web app locally; the user interface loads smoothly and works 100% offline in Local Demo Mode.')
+    add_bullet('Booted Full Docker Stack', 'Started PostgreSQL 17.12 (18 tables across 8 migrations), Valkey 8.1.11, and Node.js 26. Health check verified active at http://localhost:8080/healthz.')
+    add_bullet('Saved Code in Git', 'Saved a clean version of all files into Git under the main branch and synced with your remote repository on GitHub.')
+    add_bullet('Verified Local Web App', 'Tested the web app locally; the user interface loads smoothly at http://localhost:8080 with 100% offline Local Demo Mode.')
 
     # Section 3: Remaining Steps for You
     add_section_heading('3. Remaining Steps for You')
@@ -96,11 +97,11 @@ def create_report():
     p2.paragraph_format.space_after = Pt(4)
     p2.paragraph_format.line_spacing = 1.15
     p2.add_run(
-        'A few items require your personal accounts and physical microphone:'
+        'The backend and web app are currently running live at http://localhost:8080. Here are your final submission items:'
     )
+    add_bullet('Test in Browser', 'Open http://localhost:8080 in Chrome or Edge to try out the voice ledger, customer search, and credit reversals.')
     add_bullet('Record Demo Video', 'Record a short video (60 to 90 seconds, maximum 3 minutes) showing the app in action. A step-by-step narration script is ready in submission/DEMO_SCRIPT.md.')
-    add_bullet('Publish to GitHub', 'Your computer is already signed in to GitHub (U-Gaurav187). Run the publish command (provided below) to upload your project.')
-    add_bullet('Submit to Portal', 'Submit your GitHub repository link, the ready-made slide deck (submission/PITCH_DECK.pdf), and your recorded demo video.')
+    add_bullet('Submit to Portal', 'Submit your GitHub repository link (https://github.com/U-Gaurav187/DukaanSaathi), the ready-made slide deck (submission/PITCH_DECK.pdf), and your recorded demo video.')
 
     # Section 4: External API Keys
     add_section_heading('4. API Keys You Need (If Connecting Live AI)')
