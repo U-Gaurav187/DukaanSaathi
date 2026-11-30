@@ -141,7 +141,12 @@ const transactionSchema = z.object({
   amount: positiveMoney(),
   customerName: z.string().trim().max(100).default(''),
   paymentMethod: z.enum(['Cash','UPI','Card','Bank','Other']).default('Cash'),
+  note: z.string().trim().max(240).optional(),
   clientCreatedAt: z.string().datetime().optional()
+});
+const reversalSchema = z.object({
+  clientId: uuidSchema,
+  reason: z.string().trim().min(3).max(200)
 });
 const contactSchema = z.object({ phone: z.string().trim().regex(/^\+[1-9]\d{7,14}$/).optional().or(z.literal('')), whatsappOptIn: z.boolean() });
 const reminderSchema = z.object({ scheduledAt: z.string().datetime().optional(), message: z.string().trim().min(1).max(1000).optional() });
@@ -270,14 +275,16 @@ app.get('/api/v1/ledger', requireAuth, requireShopId, async (req, res, next) => 
       const shop = await client.query('SELECT id,name FROM shops WHERE id=$1', [req.shopId]);
       const customers = await client.query('SELECT id,name,phone_encrypted,whatsapp_opt_in,created_at FROM customers WHERE shop_id=$1 ORDER BY name', [req.shopId]);
       const transactions = await client.query(
-        `SELECT t.id,t.entry_type,t.amount,t.payment_method,t.note,t.created_at,t.client_created_at,c.name AS customer_name
+        `SELECT t.id,t.entry_type,t.amount,t.payment_method,t.note,t.created_at,t.client_created_at,t.reversed_transaction_id,t.reversal_reason,
+                EXISTS (SELECT 1 FROM ledger_transactions r WHERE r.shop_id=t.shop_id AND r.reversed_transaction_id=t.id) AS is_reversed,
+                c.name AS customer_name
          FROM ledger_transactions t LEFT JOIN customers c ON c.id=t.customer_id
          WHERE t.shop_id=$1 ORDER BY t.created_at DESC,t.id DESC`, [req.shopId]
       );
       return {
         shopName: shop.rows[0]?.name || 'Shop',
         customers: customers.rows.map(row => ({ id: row.id, name: row.name, phone: row.phone_encrypted ? '••••' : '', whatsappOptIn: row.whatsapp_opt_in, createdAt: row.created_at })),
-        transactions: transactions.rows.map(row => ({ id: row.id, type: row.entry_type, amount: Number(row.amount), paymentMethod: row.payment_method, note: row.note, customerName: row.customer_name || '', date: new Date(row.created_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), createdAt: row.created_at }))
+        transactions: transactions.rows.map(row => ({ id: row.id, type: row.entry_type, amount: Number(row.amount), paymentMethod: row.payment_method, note: row.note, customerName: row.customer_name || '', reversedTransactionId: row.reversed_transaction_id || null, reversalReason: row.reversal_reason || '', isReversed: Boolean(row.is_reversed), date: new Date(row.created_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), createdAt: row.created_at }))
       };
     });
     res.json({ ledger });
@@ -394,13 +401,76 @@ app.post('/api/v1/transactions', requireAuth, requireShopId, async (req, res, ne
          VALUES ($1,$2,$3,$4,$5,$6,$7,$1,$8)
          RETURNING id,entry_type,amount,payment_method,note,created_at`,
         [body.clientId, req.shopId, customerId, body.action, body.amount, body.paymentMethod,
-         body.action === 'credit' ? 'Udhaar given' : body.action === 'payment' ? 'Customer payment received' : 'Shop sale', body.clientCreatedAt || null]
+         body.note || (body.action === 'credit' ? 'Udhaar given' : body.action === 'payment' ? 'Customer payment received' : 'Shop sale'), body.clientCreatedAt || null]
       );
       await appendAudit(client, req.user.id, req.shopId, 'ledger.transaction.created', 'ledger_transaction', body.clientId, { action: body.action, amount: body.amount });
       return { transaction: { id: inserted.rows[0].id, duplicate: false }, duplicate: false };
     });
     res.status(result.duplicate ? 200 : 201).json(result);
   } catch (error) { next(error); }
+});
+
+app.post('/api/v1/transactions/:transactionId/reverse', requireAuth, requireShopId, async (req, res, next) => {
+  try {
+    const transactionId = uuidSchema.parse(req.params.transactionId);
+    const body = reversalSchema.parse(req.body);
+    const result = await withTenant(req.user.id, req.shopId, async (client, role) => {
+      if (!['owner', 'manager'].includes(role)) return { forbidden: true };
+      const target = await client.query(
+        `SELECT id,customer_id,entry_type,amount,payment_method,reversed_transaction_id
+         FROM ledger_transactions WHERE shop_id=$1 AND id=$2 FOR UPDATE`,
+        [req.shopId, transactionId]
+      );
+      if (!target.rowCount) return { notFound: true };
+      const original = target.rows[0];
+      if (original.reversed_transaction_id) return { invalid: 'A reversal entry cannot be reversed again.' };
+      if (!['credit', 'payment'].includes(original.entry_type)) {
+        return { invalid: 'Only customer udhaar (credit) and payment entries can be reversed via compensating ledger entries.' };
+      }
+      const compensatingType = original.entry_type === 'credit' ? 'payment' : 'credit';
+      const existingByKey = await client.query(
+        `SELECT id,entry_type,amount,customer_id,reversed_transaction_id
+         FROM ledger_transactions WHERE shop_id=$1 AND idempotency_key=$2`,
+        [req.shopId, body.clientId]
+      );
+      if (existingByKey.rowCount) {
+        const old = existingByKey.rows[0];
+        if (old.reversed_transaction_id === original.id && old.entry_type === compensatingType && Number(old.amount) === Number(original.amount)) {
+          return { transaction: { id: old.id, duplicate: true }, duplicate: true };
+        }
+        return { idempotencyConflict: true };
+      }
+      const alreadyReversed = await client.query(
+        'SELECT id FROM ledger_transactions WHERE shop_id=$1 AND reversed_transaction_id=$2',
+        [req.shopId, original.id]
+      );
+      if (alreadyReversed.rowCount) return { alreadyReversed: true };
+      const inserted = await client.query(
+        `INSERT INTO ledger_transactions(id,shop_id,customer_id,entry_type,amount,payment_method,note,idempotency_key,reversed_transaction_id,reversal_reason)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$1,$8,$9)
+         RETURNING id,entry_type,amount,payment_method,note,reversed_transaction_id,reversal_reason,created_at`,
+        [body.clientId, req.shopId, original.customer_id, compensatingType, Number(original.amount), original.payment_method,
+         `Reversal: ${body.reason}`, original.id, body.reason]
+      );
+      await appendAudit(client, req.user.id, req.shopId, 'ledger.transaction.reversed', 'ledger_transaction', original.id, {
+        reversalId: inserted.rows[0].id,
+        originalType: original.entry_type,
+        compensatingType,
+        amount: Number(original.amount),
+        reason: body.reason
+      });
+      return { transaction: { id: inserted.rows[0].id, reversedTransactionId: original.id, duplicate: false }, duplicate: false };
+    });
+    if (result.forbidden) return res.status(403).json({ error: 'Only shop owners and managers can reverse ledger transactions.' });
+    if (result.notFound) return res.status(404).json({ error: 'Transaction not found.' });
+    if (result.invalid) return res.status(400).json({ error: result.invalid });
+    if (result.alreadyReversed) return res.status(409).json({ error: 'This transaction has already been reversed.' });
+    if (result.idempotencyConflict) return res.status(409).json({ error: 'This idempotency key was already used for a different transaction.' });
+    res.status(result.duplicate ? 200 : 201).json(result);
+  } catch (error) {
+    if (error.code === '23505') error.status = 409;
+    next(error);
+  }
 });
 
 app.get('/api/v1/events', requireAuth, requireShopId, async (req, res, next) => {

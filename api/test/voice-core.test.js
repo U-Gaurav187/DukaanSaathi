@@ -74,3 +74,26 @@ test('offline product-sale parsing extracts a new customer name after the produc
   assert.equal(intent.action,'credit');
   assert.equal(intent.customerName,'Ramesh');
 });
+
+test('offline parser handles all Master Prompt examples and 6-language homepage chips', () => {
+  const cases = [
+    ['Ramesh ko 500 rupaye udhaar diya.', 'credit', 'Ramesh', 500],
+    ['Add 200 rupees credit to Suresh.', 'credit', 'Suresh', 200],
+    ['Priya ne 300 rupaye wapas diye.', 'payment', 'Priya', 300],
+    ['Amit ko 150 ka samaan diya.', 'credit', 'Amit', 150],
+    ['Mohammed paid 500 rupees today.', 'payment', 'Mohammed', 500],
+    ['रमेश को पाँच सौ रुपये उधार दिए', 'credit', 'रमेश', 500],
+    ['रमेशला पाचशे रुपये उधार दिले', 'credit', 'रमेश', 500],
+    ['রহিমকে পাঁচশো টাকা বাকিতে দিলাম', 'credit', 'রহিম', 500],
+    ['ரமேஷுக்கு ஐநூறு ரூபாய் கடனாக கொடுத்தேன்', 'credit', 'ரமேஷ்', 500],
+    ['રમેશને પાંચસો રૂપિયા ઉધાર આપ્યા', 'credit', 'રમેશ', 500],
+    ['Gave Ramesh five hundred rupees on credit', 'credit', 'Ramesh', 500]
+  ];
+  for (const [text, action, customerName, amount] of cases) {
+    const res = Core.parseCommand(text, { customers: [], inventory: [] });
+    assert.equal(res.kind, 'transaction', text);
+    assert.equal(res.action, action, text);
+    assert.equal(res.customerName, customerName, text);
+    assert.equal(res.amount, amount, text);
+  }
+});

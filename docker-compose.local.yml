@@ -1,0 +1,80 @@
+# Local evaluation Docker Compose stack (HTTP on http://localhost:8080, no public domain/TLS required).
+# For hardened HTTPS VPS production deployment, use docker-compose.yml instead.
+# Note: db/init/001-bootstrap.sh requires hex-only passwords for POSTGRES_APP/WEBHOOK/WORKER_PASSWORD.
+# Usage:
+#   sh scripts/start-local.sh
+# or:
+#   cp .env.local.example .env.local
+#   docker compose --env-file .env.local -f docker-compose.local.yml up --build
+
+services:
+  db:
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dukaansaathi}
+      POSTGRES_USER: ${POSTGRES_USER:-dukaan_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:-1111111111111111222222222222222233333333333333334444444444444444}
+      POSTGRES_WEBHOOK_PASSWORD: ${POSTGRES_WEBHOOK_PASSWORD:-5555555555555555666666666666666677777777777777778888888888888888}
+      POSTGRES_WORKER_PASSWORD: ${POSTGRES_WORKER_PASSWORD:-9999999999999999aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbcccccccccccccccc}
+    volumes:
+      - postgres_local_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dukaan_admin} -d ${POSTGRES_DB:-dukaansaathi}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [local_net]
+
+  valkey:
+    image: valkey/valkey:8.1.11-alpine
+    restart: unless-stopped
+    command: ["valkey-server", "--requirepass", "${VALKEY_PASSWORD:-ddddddddddddddddeeeeeeeeeeeeeeeeffffffffffffffff0000000000000000}", "--save", "", "--appendonly", "no"]
+    environment:
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD:-ddddddddddddddddeeeeeeeeeeeeeeeeffffffffffffffff0000000000000000}
+    healthcheck:
+      test: ["CMD-SHELL", "VALKEYCLI_AUTH=$$VALKEY_PASSWORD valkey-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [local_net]
+
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      PORT: 8080
+      APP_ORIGIN: http://localhost:8080
+      DATABASE_URL: postgres://dukaan_app:${POSTGRES_APP_PASSWORD:-1111111111111111222222222222222233333333333333334444444444444444}@db:5432/${POSTGRES_DB:-dukaansaathi}
+      WEBHOOK_DATABASE_URL: postgres://dukaan_webhook:${POSTGRES_WEBHOOK_PASSWORD:-5555555555555555666666666666666677777777777777778888888888888888}@db:5432/${POSTGRES_DB:-dukaansaathi}
+      WORKER_DATABASE_URL: postgres://dukaan_worker:${POSTGRES_WORKER_PASSWORD:-9999999999999999aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbcccccccccccccccc}@db:5432/${POSTGRES_DB:-dukaansaathi}
+      REDIS_URL: redis://:${VALKEY_PASSWORD:-ddddddddddddddddeeeeeeeeeeeeeeeeffffffffffffffff0000000000000000}@valkey:6379
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6.1-sol}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      SARVAM_STT_MODEL: ${SARVAM_STT_MODEL:-saaras:v4}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks: [local_net]
+
+volumes:
+  postgres_local_data:
+
+networks:
+  local_net:

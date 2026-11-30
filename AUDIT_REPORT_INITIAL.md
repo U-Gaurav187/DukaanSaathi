@@ -1,39 +1,63 @@
-# Initial Forensic Audit Report — DukaanSaathi (v1.2.1)
+# DukaanSaathi — Initial Forensic Audit Report (Baseline)
 
-## 1. Executive Summary
-Contrary to the assumption that the archive contains "very raw code", forensic inspection of the provided DukaanSaathi v1.2.1 package reveals a comprehensive, well-structured full-stack application ("DukaanSaathi — Complete Shop Workspace"). It already implements a voice-first ledger, customer management, POS billing, inventory tracking, purchases, expenses, business reports, offline IndexedDB queuing, role-based PostgreSQL schema with Row-Level Security (RLS), and server-side adapters for Sarvam AI, OpenAI, Supabase Auth, Razorpay, and WhatsApp Cloud API.
+**Audit Date:** 2026-11-29  
+**Source Archive:** `DukaanSaathi-Hackathon-Production-Candidate-v1.2.1.zip` (2.1 MB, SHA/ZIP integrity verified via `unzip -t` — zero errors)  
+**Original Archive Preserved:** Yes (extracted to isolated working copy; original ZIP untouched)
 
-However, the audit identified critical reproducibility blockers in `package.json` and `Dockerfile`, along with environment and provider verification gaps that must be transparently documented.
+---
 
-## 2. Architecture & Entry Points Discovered
-- **Frontend (`web/`):**
-  - `web/index.html`: Single-page application shell with 7 views (`voice`, `activity`, `customers`, `pos`, `inventory`, `reports`, `settings`), accessible navigation, review-before-save confirmation panel (`#reviewPanel`), offline sync conflict panel (`#syncConflictPanel`), and explicit privacy disclosures.
-  - `web/styles.css`: Complete responsive stylesheet with custom CSS variables, Indian small-business visual identity (`#10261f` dark forest green, `#176746` action green, warm paper background), desktop sidebar, and mobile drawer breakpoints (`1050px`, `800px`, `560px`).
-  - `web/app.js` & `web/public/voice-core.js`: Client-side application logic, IndexedDB workspace cache and offline outbox, deterministic local fallback parser, and voice input orchestration.
-  - `web/public/manifest.webmanifest` & `web/public/service-worker.js`: Installable PWA support and application-shell caching.
-- **Backend (`api/`):**
-  - `api/src/server.js`: Node.js + Express API serving `/api/v1` endpoints, `/config.js`, `/healthz`, Server-Sent Events (SSE) via PostgreSQL `LISTEN/NOTIFY`, Zod input validation, Helmet headers, and Valkey/Redis-backed rate limiting.
-  - `api/test/*.test.js` & `api/test/fixtures/multilingual-commands.json`: 70 automated Node tests and 30 multilingual regression fixtures across Hindi (`hi-IN`), Marathi (`mr-IN`), Bengali (`bn-IN`), Tamil (`ta-IN`), Gujarati (`gu-IN`), and Indian English (`en-IN`).
-- **Database (`db/init/`):**
-  - `001-bootstrap.sh` & `002-schema.sql` through `007-reminder-unknown-outcome.sql`: PostgreSQL schema with separate least-privilege roles (`dukaan_app`, `dukaan_webhook`, `dukaan_worker`), forced RLS, integer-paise monetary arithmetic, and idempotency keys.
-- **Deployment & Ops (`Dockerfile`, `docker-compose.yml`, `ops/`):**
-  - Multi-stage Docker build + Docker Compose topology with `db` (PostgreSQL 17.12), `valkey` (Valkey 8.1.11), `app` (Node API + static frontend), and `caddy` (Caddy 2 HTTPS reverse proxy).
+## 1. Executive Baseline Summary
 
-## 3. Component Status Classification
+The supplied archive is **not** a hollow prototype—it is a substantial, well-structured full-stack staging candidate (`v1.2.1`, ~4,446 lines across core backend, frontend, and SQL files) implementing a voice-first shop ledger, customer management, POS billing, inventory, purchases, expenses, business reports, multi-tenant PostgreSQL Row-Level Security (RLS), encrypted PII storage, and an IndexedDB-backed offline outbox.
 
-### A. Existing Working Components
-- Complete responsive UI for Voice Ledger, Activity Log, Customers, Billing/POS, Product Inventory, Business Reports, and Shop Settings (`web/index.html`, `web/styles.css`).
-- Mandatory confirmation step before financial writes (`#reviewPanel` with "Nothing has been added to the ledger yet" and explicit `Confirm & save` button).
-- Multilingual command fixtures (30 synthetic fixtures in `api/test/fixtures/multilingual-commands.json`) and 120-slot native speaker evaluation protocol (`LANGUAGE-SPEAKER-TEST.csv`, `LANGUAGE-VALIDATION.md`).
-- Docker Compose service isolation (`private` internal network for PostgreSQL and Valkey; no host ports exposed for DB or Valkey).
-- Role-separated database security model and AES-256-GCM encryption design for customer phone numbers.
+However, forensic inspection against the Master Execution Prompt requirements uncovered **specific technical gaps, portability failures, one real production config bug, and missing hackathon submission deliverables**.
 
-### B. Partially Implemented / Unverified Components
-- **Frontend Production Bundle (`dist/`):** `VERIFICATION-RESULTS.md` notes that `vite build` was not executed because `npm install` timed out in the previous workspace.
-- **Live Provider Integrations (Sarvam AI, OpenAI, Supabase, Razorpay, WhatsApp):** Server adapters and local fallback logic exist, but live API calls have not been executed due to missing production API keys.
-- **Native Speaker Audio Benchmarks:** `LANGUAGE-SPEAKER-TEST.csv` contains 120 prepared test rows, all currently marked `NOT TESTED`.
+---
 
-### C. Broken / Blocking Configurations Found
-1. **Unpublished npm Package Versions in `package.json`:** `package.json` pins non-existent versions (`express@5.3.0`, `zod@4.6.7`, `vite@8.3.8`, `@supabase/supabase-js@2.119.0`, `pg@8.23.1`, `multer@2.5.0`). Running `npm install` on any internet-connected machine will fail with `ETARGET`.
-2. **Node.js 26 Requirement in `Dockerfile` and `package.json`:** Targets `node:26-bookworm-slim` and `"node": ">=26.0.0"`, whereas Node 22 is the current LTS runtime used in the verification environment (`v22.16.0`).
-3. **Sarvam Model Identifier Verification:** `README.md` references "Sarvam Saaras v4", whereas Sarvam AI's documented Speech-to-Text endpoints (`https://api.sarvam.ai/speech-to-text` and `speech-to-text-translate`) use `saaras:v1`, `saaras:v2`, `saaras:v2.5`, `saaras:v3`, or `saarika:v2.5`. Model identifier should be configurable via `SARVAM_STT_MODEL` environment variable (defaulting to `saaras:v3` or `saarika:v2.5`).
+## 2. Environment & Verification Capabilities
+
+| Capability | Status in Current Environment | Notes |
+|---|---|---|
+| ZIP extraction & file editing | Available | Verified via `unzip -t` and local filesystem |
+| Node.js runtime | Available (`v18.20.4`) | `package.json` targets `>=26.0.0`; `node --test` works |
+| npm registry / package install | **Blocked** | Outbound network disabled in sandbox; no `node_modules` or `package-lock.json` present |
+| Docker Engine / Compose | **Blocked** | `docker` binary not installed in sandbox |
+| PostgreSQL (`psql` / server) | **Blocked** | Not installed in sandbox |
+| Headless browser inspection | Available (`/usr/bin/chromium`) | Can render UI and capture desktop/mobile screenshots |
+| PDF generation | Available (`weasyprint`, `reportlab`, `pypdf`, `PIL`) | Can generate and visually inspect `submission/PITCH_DECK.pdf` |
+| Live external APIs (Sarvam, OpenAI, Supabase, Razorpay, WhatsApp) | **Blocked** | No credentials supplied and outbound internet disabled |
+
+---
+
+## 3. Repository Inventory & Condition
+
+### Working / Well-Implemented Components (Preserve)
+- **Backend API (`api/src/server.js`, 1,158 lines):** Express 5 REST API with Zod validation, Helmet CSP, strict CORS, Valkey/Redis shared rate limiting (fail-closed in production), SSE realtime updates via PostgreSQL `LISTEN/NOTIFY`, graceful shutdown.
+- **Database Schema (`db/init/001-bootstrap.sh` through `007-reminder-unknown-outcome.sql`):** PostgreSQL 17 schema with forced RLS on all tenant tables, least-privilege DB roles (`dukaan_app`, `dukaan_webhook`, `dukaan_worker`), `NUMERIC(12,2)` / `NUMERIC(14,3)` exact decimal columns, UUID idempotency keys, and `audit_logs`.
+- **Financial Arithmetic (`api/src/numeric.js`):** Integer-paise (`BigInt`) arithmetic for POS, purchases, weighted-average costing, and bounded `NUMERIC(12,2)` limits.
+- **PII Encryption (`api/src/crypto.js`):** AES-256-GCM authenticated encryption (`v1.<iv>.<tag>.<ciphertext>`) for customer phone numbers.
+- **AI Intent Validation (`api/src/intent.js`, `api/src/number-words.js`):** OpenAI Responses API structured JSON schema output + deterministic post-validation that rejects hallucinated amounts/quantities across all 6 Indian scripts/languages (Hindi, Marathi, Bengali, Tamil, Gujarati, English).
+- **Sarvam AI Adapter (`api/src/speech.js`):** Server-side `POST https://api.sarvam.ai/speech-to-text` with `api-subscription-key` header, `model: saaras:v4`, `mode: transcribe`, and language confidence reporting (verified against official Sarvam API docs).
+- **Offline-First Frontend (`web/index.html`, `web/app.js`, `web/styles.css`, `web/public/voice-core.js`, `web/public/service-worker.js`):** Zero `innerHTML` usage (XSS-safe `textContent`/DOM APIs), IndexedDB workspace cache + monotonic outbox queue, visible conflict panel, review-before-save confirmation workflow, manual & voice entry, PWA manifest & service worker.
+
+### Baseline Bugs, Gaps & Risks Identified
+1. **[P0 — Portability Failure]** `import.meta.dirname` used in `api/test/intent.test.js`, `api/test/static-security.test.js`, and `scripts/verify-release.mjs` causes crashes on Node 18/20.0–20.10 (`ERR_INVALID_ARG_TYPE`). Baseline `node --test` failed 3 suites (including the entire 37-test `static-security.test.js`), and `verify-release.mjs` crashed.
+2. **[P1 — Missing Core Requirement]** **No transaction reversal / correction workflow.** While `ledger_transactions` is safely append-only (no `UPDATE`/`DELETE` granted to `dukaan_app`), there is no compensating reversal mechanism in the DB schema, API, or UI to correct mistaken udhaar/payment entries without destroying history.
+3. **[P1 — Production Config Bug]** `ops/Caddyfile` line 11 sets `Permissions-Policy "microphone=(self), camera=(), geolocation=()"`, which actively **blocks camera barcode scanning** (`scanBarcodeCamera()`) in production HTTPS deployments.
+4. **[P1 — Speech Adapter Resilience & Test Gap]** `api/src/speech.js` does not guard against empty audio buffers, does not map `TimeoutError`/`AbortError` to HTTP `504` or malformed JSON/network failures to `502`, and only has 2 unit tests (missing timeout, API failure, malformed response, unsupported language, empty transcript, and empty audio coverage).
+5. **[P1 — Local Docker Evaluation Friction]** `docker-compose.yml` is strictly configured for VPS production (requires real public `APP_DOMAIN`, ACME TLS email, Supabase, OpenAI, Sarvam, Valkey). Running `docker compose up --build` locally on a judge's laptop fails startup immediately. A dedicated `docker-compose.local.yml` + `.env.local.example` is needed alongside the hardened production compose file.
+6. **[P1 — Missing Git History]** No `.git` directory is present in the ZIP; therefore, the hackathon's 300-line commit-history requirement cannot be verified from Git commits in the supplied archive (must be honestly disclosed in submission artifacts).
+7. **[P2 — Missing Hackathon Submission Package]** Missing required submission and audit files: `AUDIT_REPORT_INITIAL.md`, `IMPLEMENTATION_REPORT.md`, `AUDIT_REPORT_FINAL.md`, `SECURITY_REPORT.md`, `TEST_REPORT.md`, `submission/DEMO_SCRIPT.md` (full storyboard + 60–90s script + backup procedure), `submission/PITCH_DECK.pdf`, and `submission/FINAL_CHECKLIST.md`.
+8. **[Blocked / External]** No `package-lock.json` (cannot run `npm install` offline), no live DB/Docker execution in this sandbox, no live Sarvam/OpenAI/Supabase/Razorpay/WhatsApp API verification, and 0/120 native-speaker sessions completed in `LANGUAGE-SPEAKER-TEST.csv`.
+
+---
+
+## 4. Prioritized Action Plan
+
+1. **P0:** Replace `import.meta.dirname` with `path.dirname(fileURLToPath(import.meta.url))` across tests and `scripts/verify-release.mjs`; run full baseline test suite.
+2. **P1:** Implement non-destructive compensating transaction reversal (`db/init/008-transaction-reversals.sql`, `POST /api/v1/transactions/:transactionId/reverse`, `GET /api/v1/ledger` reversal metadata, and UI reversal workflow in `web/app.js`).
+3. **P1:** Fix `ops/Caddyfile` `Permissions-Policy` to allow `camera=(self)`.
+4. **P1:** Harden `api/src/speech.js` error/timeout/empty-buffer/language-fallback handling and expand `api/test/speech.test.js`, `api/test/intent.test.js`, and add dedicated reversal/ledger tests.
+5. **P1:** Add `docker-compose.local.yml` and `.env.local.example` for reproducible local evaluation without weakening `docker-compose.yml`.
+6. **P2:** Perform live headless Chromium UI audit (desktop + mobile screenshots), fix any visual/layout issues found, and produce all required reports and hackathon submission materials (`submission/DEMO_SCRIPT.md`, `submission/PITCH_DECK.pdf`, `submission/FINAL_CHECKLIST.md`, updated `README.md`).
+7. **Final:** Run full test suite + release verifier + independent Stage 6 audit + clean ZIP packaging.

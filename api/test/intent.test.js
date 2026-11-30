@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { normalizeDigits, validateStructuredIntent } from '../src/intent.js';
 
 const credit = (customerName, amount=500) => ({
@@ -56,7 +57,7 @@ test('strips control characters from model-extracted customer names', () => {
 test('LLM intent extraction uses Responses structured output with a bounded low-reasoning budget', async () => {
   const fs = await import('node:fs');
   const path = await import('node:path');
-  const source = fs.readFileSync(path.resolve(import.meta.dirname, '../src/intent.js'), 'utf8');
+  const source = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/intent.js'), 'utf8');
   assert.match(source, /const model = process\.env\.OPENAI_MODEL \|\| 'gpt-6\.1-sol'/);
   assert.match(source, /reasoning: \{ effort: 'low' \}/);
   assert.match(source, /strict: true, schema: intentSchema/);
@@ -65,7 +66,7 @@ test('LLM intent extraction uses Responses structured output with a bounded low-
 test('validates representative sale, credit, payment and query utterances in all six launch languages', async () => {
   const fs = await import('node:fs');
   const path = await import('node:path');
-  const cases = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, 'fixtures/multilingual-commands.json'), 'utf8'));
+  const cases = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'fixtures/multilingual-commands.json'), 'utf8'));
   assert.equal(cases.length, 30);
   const counts = new Map();
   for (const item of cases) {

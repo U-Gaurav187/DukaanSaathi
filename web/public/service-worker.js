@@ -74,7 +74,7 @@ async function flushOutbox() {
     const routes={'pos-sale':'/api/v1/pos/sales','expense':'/api/v1/expenses','purchase':'/api/v1/purchases','stock-adjustment':'/api/v1/inventory/adjustments','product-create':'/api/v1/products','product-update':`/api/v1/products/${item.payload.productId}`,'product-archive':`/api/v1/products/${item.payload.productId}/archive`,'customer-create':'/api/v1/customers','customer-update':`/api/v1/customers/${item.payload.customerId}`,'shop-profile-update':'/api/v1/shop-profile'};
     const route=item.kind?routes[item.kind]:'/api/v1/transactions';
     if(!route) { item.status='conflict'; item.lastError='Unknown queued operation type.'; await writeStore('outbox',key,item); continue; }
-    const payload=item.kind?item.payload:{clientId:item.clientId,action:item.action,amount:Number(item.amount),customerName:item.customerName||'',paymentMethod:item.paymentMethod||'Cash',clientCreatedAt:item.clientCreatedAt};
+    const payload=item.kind?item.payload:{clientId:item.clientId,action:item.action,amount:Number(item.amount),customerName:item.customerName||'',paymentMethod:item.paymentMethod||'Cash',note:item.note||'',clientCreatedAt:item.clientCreatedAt};
     const response=await fetch(route,{
       method:['product-update','customer-update','shop-profile-update'].includes(item.kind)?'PATCH':'POST',
       headers:{'content-type':'application/json','authorization':`Bearer ${session.accessToken}`,'x-shop-id':session.shopId},

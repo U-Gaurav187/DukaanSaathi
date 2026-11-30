@@ -1,69 +1,60 @@
-# DukaanSaathi — Hackathon Demo Video Script & Storyboard
+# DukaanSaathi — Hackathon Demo Script & Storyboard
 
-**Target Duration:** 90 seconds (Recommended) / Maximum 3 minutes (180 seconds)
-**Product Identity:** DukaanSaathi — The Voice-First Business Assistant for India’s Kirana Shops
+**Target Duration:** 60–90 seconds (recommended; competition maximum is 3 minutes)  
+**Product:** DukaanSaathi — The Voice-First Business Assistant for India's Kirana Shops  
+**Note:** No new video recording was generated during this autonomous build. The repository retains an earlier 84-second preview clip (`web/public/DukaanSaathi-Demo-Video.mp4`) covering only the core voice-ledger prototype. Use this script to record a fresh end-to-end submission demo.
 
 ---
 
 ## 1. Compelling Demo Narrative
-Every day, millions of Indian kirana shopkeepers manage customer credit (*udhaar*), cash sales, and collections during busy counter rushes using paper notebooks (*bahi-khata*) or memory. Existing accounting apps require typing through complex forms in English, while pure voice assistants risk writing misheard numbers directly into financial records.
 
-**DukaanSaathi** solves both problems: speak naturally in Hindi, Marathi, Bengali, Tamil, Gujarati, or Hinglish, review the structured extraction on a high-contrast confirmation card, and tap **Confirm & save** to update the customer's digital udhaar ledger with exact integer-paise accuracy—even when the shop's internet drops.
+Millions of Indian kirana shopkeepers still track customer credit (*udhaar*) in paper notebooks and memory. When the counter gets busy, entries are forgotten, balances are disputed, and complex accounting software fails because it demands typing in English.
 
----
-
-## 2. Scene-by-Scene Storyboard & Recording Script (90-Second Cut)
-
-### Scene 1: The Problem & The Voice-First Counter (0:00 – 0:15)
-- **Visual on Screen:** Open DukaanSaathi on the **Voice ledger** view (`#view-voice`). Point out the headline *"Your shop, understood."* and the badge *"Nothing saves silently: Review → Confirm → Saved"*.
-- **Voiceover Narration:**
-  > "Meet DukaanSaathi—the voice-first digital ledger built for India's neighbourhood kirana shops. When three customers are waiting at the counter, a shopkeeper doesn't have time to type into accounting software. With DukaanSaathi, managing udhaar is as simple as speaking naturally."
-
-### Scene 2: Multilingual Voice Udhaar Entry + Mandatory Confirmation (0:15 – 0:40)
-- **Visual on Screen:**
-  1. Select **Auto-detect** (or Hindi/Marathi) in the language selector (`#voiceLanguage`).
-  2. Click the **Speak** button (`#micBtn`) or tap the Hindi/Hinglish chip: `"Ramesh ko 500 rupaye udhaar diya"` (or `"रमेश को पाँच सौ रुपये उधार दिए"`).
-  3. Click **Understand →** (`#understandBtn`).
-  4. Highlight the green **Check This Before It's Saved** review card (`#reviewPanel`) showing:
-     - **Action:** Udhaar / Credit
-     - **Customer:** Ramesh
-     - **Amount:** ₹500.00
-     - **Warning:** *"Nothing has been added to the ledger yet."*
-  5. Click **Confirm & save ✓** (`#confirmEntry`).
-  6. Show the **CUSTOMER UDHAAR** metric (`#outstanding`) and **Recent activity** list (`#recentEntries`) updating immediately.
-- **Voiceover Narration:**
-  > "The shopkeeper simply says: *'Ramesh ko 500 rupaye udhaar diya.'* Our server-side Sarvam AI speech integration and deterministic validator extract the customer, action, and exact amount—checking that 500 was actually spoken in the transcript. Crucially, DukaanSaathi never writes an uncertain voice interpretation silently into the ledger. The shopkeeper reviews the card and taps Confirm. Ramesh's balance and the shop's total outstanding udhaar update immediately."
-
-### Scene 3: Recording a Customer Payment & Asking the Ledger (0:40 – 1:05)
-- **Visual on Screen:**
-  1. Enter or speak a Marathi or Hindi payment: `"रमेशकडून ३०० रुपये मिळाले"` / `"Ramesh se 300 rupaye vasool hue"`.
-  2. Review and click **Confirm & save ✓**.
-  3. Under **Ask Your Ledger**, tap `"Ramesh ka udhaar kitna hai?"`.
-  4. Show the blue **From Your Ledger** answer panel (`#answerPanel`) displaying Ramesh's updated net balance, and click **◖ Speak back** (`#speakAnswer`).
-  5. Switch to the **Customers** tab (`#view-customers`) and select **Ramesh** to show his complete chronological credit and payment history.
-- **Voiceover Narration:**
-  > "Whether a payment comes in via cash or UPI—in Hindi, Marathi, Bengali, Tamil, Gujarati, or English—DukaanSaathi logs the collection and recalculates the running balance using exact integer-paise arithmetic. The shopkeeper can even ask, *'Ramesh ka udhaar kitna hai?'* and hear the answer spoken back from confirmed records."
-
-### Scene 4: Offline Resilience & Complete Shop Operations (1:05 – 1:30)
-- **Visual on Screen:**
-  1. Briefly open DevTools → Network → **Offline** (or point to the sync status indicator `#syncStatus`).
-  2. Enter a manual transaction while offline; show it queued safely in local IndexedDB with an idempotency key. Reconnect to show automatic sync.
-  3. Quickly click through **Billing / POS** (`#view-pos`), **Inventory** (`#view-inventory`), and **Reports** (`#view-reports`).
-- **Voiceover Narration:**
-  > "Because shop internet can drop anytime, DukaanSaathi is an installable offline-first PWA. Pending transactions queue locally in IndexedDB with UUID idempotency keys so retries never duplicate a debt. And as the shop grows, POS billing, inventory reorder alerts, and encrypted WhatsApp reminders are built right in. DukaanSaathi: voice speed with financial-grade trust."
+**DukaanSaathi** turns natural speech—in Hindi, Marathi, Bengali, Tamil, Gujarati, or English—into a verified digital ledger entry. Every financial entry requires explicit shopkeeper confirmation before writing to PostgreSQL, uses exact paise arithmetic, supports non-destructive reversals, and queues transactions offline in IndexedDB when shop connectivity drops.
 
 ---
 
-## 3. Backup Demonstration Procedure (If Live Microphone or Internet Fails During Recording)
-1. **If Live API / Internet Drops:** DukaanSaathi includes a built-in **Local Demo Mode** (`LOCAL DEMO` badge in top right) with a deterministic client-side fallback parser (`voice-core.js`) and sample chips.
-2. **If Browser Microphone Permission Is Blocked:** Click any of the 15 pre-loaded multilingual shop phrase chips under `TRY A REAL SHOP PHRASE` (covering Hinglish, Hindi, Marathi, Bengali, Tamil, Gujarati, English, Voice POS, and Voice Inventory) or type directly into `#commandInput` and click **Understand →**.
-3. **Resetting Between Takes:** Click **Reset demo data** (`#resetDemoBtn`) in the bottom-left sidebar and confirm in the modal to restore a clean, repeatable starting state in 1 second.
+## 2. Recommended 75-Second Recording Script
+
+| Time | Scene | On-Screen Action | Narration (Read Naturally) |
+|---|---|---|---|
+| **0:00–0:10** | **1. Hook & Product Identity** | Show DukaanSaathi Voice Ledger dashboard with live ₹ metrics (`Sales Recorded Today`, `Customer Udhaar`, `Collected Today`, `Expenses Today`). | "India's kirana shopkeepers manage billions in customer credit using paper notebooks. DukaanSaathi makes digital udhaar as simple as speaking naturally." |
+| **0:10–0:25** | **2. Voice-First Credit Entry & Mandatory Review** | Select **Hindi** or **Auto-detect**. Tap **Speak** (or load a real shop phrase: *"Ramesh ko 500 rupaye udhaar diya"* / *"रमेश को पाँच सौ रुपये उधार दिए"*). Click **Understand**. Show the **Review before save** card with extracted Customer, Action, and Amount (₹500). | "A shopkeeper speaks in Hindi, Marathi, Bengali, Tamil, Gujarati, or English. Sarvam Saaras v4 transcribes the audio and our server validates every rupee against the spoken words—never writing silently until the shopkeeper confirms." |
+| **0:25–0:38** | **3. Confirm, Balance Update & Non-Destructive Reversal** | Click **Confirm & save**. Show Ramesh's balance increase by ₹500 and the entry appear in **Recent activity**. Open **Customers → Ramesh**, show chronological ledger history, then demonstrate **Reverse** on a mistaken entry (entering reason *"Entered by mistake"*), showing the compensating entry while preserving original history. | "Once confirmed, the ledger updates instantly with exact decimal arithmetic. If a mistake happens, owners can record a compensating reversal without ever deleting financial history." |
+| **0:38–0:50** | **4. Voice Query & Manual Fallback** | Click *"Ramesh ka udhaar kitna hai?"* or speak it. Show the **From your ledger** answer panel + click **Speak back**. Briefly show manual entry in **Customers** / **Billing / POS**. | "Need a quick check at a busy counter? Just ask for a customer's balance or today's sales—and DukaanSaathi reads the verified ledger answer back aloud." |
+| **0:50–1:03** | **5. Offline-First & Full Shop Operations** | Briefly switch to **Billing / POS** (show cart, partial payment → udhaar, receipt) and **Reports & expenses**. Mention or toggle offline mode to show IndexedDB queueing and sync status. | "When shop internet drops, DukaanSaathi caches the workspace in IndexedDB and queues transactions with UUID idempotency keys—preventing duplicate writes when reconnected." |
+| **1:03–1:15** | **6. Architecture, Security & Close** | Return to Voice Ledger dashboard showing clean ₹ totals and privacy disclosure. | "Built with PostgreSQL forced Row-Level Security, AES-256-GCM encrypted phone numbers, and server-side Sarvam AI. DukaanSaathi: your shop, understood." |
 
 ---
 
-## 4. Pre-Recording Checklist
-- [ ] Use a clean browser window at `1440x900` (desktop) and briefly show mobile responsive view (`390x844`).
-- [ ] Ensure `.env`, terminal windows with keys, and personal bookmarks are hidden.
-- [ ] Click **Reset demo data** before starting Take 1 so balances start clean.
-- [ ] Test system audio capture so the **◖ Speak back** and **◖ Speak shop summary** voice output is audible.
-- [ ] Do not claim live GST invoicing or completed 120-speaker audio benchmarks during narration.
+## 3. Scene-by-Scene Storyboard
+
+1. **Frame 1 — Counter Dashboard:** Clean deep-green & warm-paper kirana aesthetic; ₹ metrics front and center; zero developer clutter.
+2. **Frame 2 — Multilingual Voice Composer:** Large mic button, 6-language selector (`Auto-detect`, `Hindi`, `English (India)`, `Marathi`, `Bengali`, `Tamil`, `Gujarati`), privacy disclosure, quick shop phrases.
+3. **Frame 3 — Mandatory Confirmation Gate:** Highlighted green review card (`CHECK THIS BEFORE IT'S SAVED`), structured fields (`Action`, `Customer`, `Amount`, `Payment Method`), `Edit text` vs. `Confirm & save`.
+4. **Frame 4 — Customer Ledger & Reversal:** Customer detail pane showing running balance, chronological entries, `Receipt` and `Reverse` controls, preserving full audit trail.
+5. **Frame 5 — POS & Reports:** Fast counter billing with partial payment to udhaar, inventory low-stock watch, and daily sales/expense summary.
+6. **Frame 6 — Offline Resilience:** Sync status indicator, IndexedDB outbox queue, and conflict review panel.
+
+---
+
+## 4. Backup Demonstration Procedure (If Live Mic / Network / APIs Fail)
+
+1. **If microphone permission or Sarvam API is unavailable during recording:**
+   - Use the built-in **Local Demo Mode** (works 100% offline in the browser with no external credentials required).
+   - Click any of the multilingual example chips (e.g., `Hinglish · Add udhaar`, `Hindi · उधार`, `Marathi · उधार`, `Voice POS · Item sale`) or type directly into the command bar and click **Understand → Confirm & save**.
+   - Explicitly state in narration: *"I'm demonstrating the workflow in local demo mode; live Sarvam Saaras v4 transcription and server-side LLM extraction activate automatically when API keys are configured on the server."*
+2. **If Docker/PostgreSQL is unavailable on the recording machine:**
+   - Run `npm run dev:web` or serve `web/` locally and demonstrate the full offline-first PWA workflow, while showing `docker-compose.local.yml` and `npm test` (83/83 passing) in a terminal split if desired.
+
+---
+
+## 5. Pre-Recording Checklist
+
+- [ ] Use a clean browser profile (no personal bookmarks, tabs, or autofill popups).
+- [ ] Reset demo workspace (`Reset demo data`) before starting so ₹ totals are clean and predictable.
+- [ ] Verify **no `.env` files, API keys, passwords, or real customer phone numbers** appear anywhere on screen.
+- [ ] Confirm browser zoom is `100%` at `1920×1080` (or `1280×720`) with clear audio levels.
+- [ ] Test microphone input once before recording (or prepare the backup typed/chip flow).
+- [ ] Keep final video strictly under **3:00** (aim for **60–90 seconds**).
+- [ ] Never claim GST tax-invoice compliance or unmeasured speech-recognition accuracy percentages in the narration.

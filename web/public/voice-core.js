@@ -4,9 +4,11 @@
 
   const DIGIT_MAP = {
     '०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9',
-    '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'
+    '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9',
+    '૦':'0','૧':'1','૨':'2','૩':'3','૪':'4','૫':'5','૬':'6','૭':'7','૮':'8','૯':'9',
+    '௦':'0','௧':'1','௨':'2','௩':'3','௪':'4','௫':'5','௬':'6','௭':'7','௮':'8','௯':'9'
   };
-  const normalizeDigits = value => String(value ?? '').replace(/[०-९০-৯]/g, ch => DIGIT_MAP[ch] || ch);
+  const normalizeDigits = value => String(value ?? '').replace(/[०-९০-৯૦-૯௦-௯]/g, ch => DIGIT_MAP[ch] || ch);
   const clean = value => String(value ?? '').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
   const fold = value => normalizeDigits(clean(value)).toLocaleLowerCase('en-IN').replace(/[₹,]/g, ' ').replace(/\s+/g, ' ').trim();
   const round2 = value => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
@@ -17,11 +19,29 @@
   };
   const id = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID() : `tx-${Date.now()}-${Math.random().toString(36).slice(2,8)}`);
 
+  const SPOKEN_AMOUNTS = [
+    [/(?:five\s+hundred|paanch\s+sau|panch\s+sau|पाँच\s*सौ|पांच\s*सौ|पाचशे|পাঁচশো|পাঁচশ|ஐநூறு|પાંચસો)/iu, 500],
+    [/(?:one\s+thousand\s+two\s+hundred|ek\s+hazaar\s+do\s+sau|एक\s*हजार\s*दो\s*सौ|एक\s*हजार\s*दोनशे|এক\s*হাজার\s*দুইশো)/iu, 1200],
+    [/(?:one\s+thousand|ek\s+hazaar|ek\s+hajar|एक\s*हजार|এক\s*হাজার|ஆயிரம்|એક\s*હજાર)/iu, 1000],
+    [/(?:four\s+hundred|char\s+sau|चार\s*सौ|चारशे|চারশো|நானூறு|ચારસો)/iu, 400],
+    [/(?:three\s+hundred|teen\s+sau|तीन\s*सौ|तीनशे|তিনশো|முந்நூறு|ત્રણસો)/iu, 300],
+    [/(?:two\s+hundred|do\s+sau|दो\s*सौ|दोनशे|দুইশো|இருநூறு|બસો)/iu, 200],
+    [/(?:one\s+hundred|ek\s+sau|एक\s*सौ|शंभर|একশো|நூறு|સો)/iu, 100],
+    [/(?:one\s+hundred\s+fifty|dedh\s+sau|डेढ़\s*सौ|दीडशे)/iu, 150],
+    [/(?:two\s+hundred\s+fifty|dhai\s+sau|ढाई\s*सौ|अडीचशे)/iu, 250],
+    [/(?:fifty|pachaas|पचास|पन्नास|পঞ্চাশ|ஐம்பது|પચાસ)/iu, 50]
+  ];
+
   function amountFrom(text) {
-    const match = normalizeDigits(text).match(/(?:₹\s*)?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d{1,2})?)(?:\s*(?:rupees?|rs\.?|रुप(?:ये|ए|या)?|টাকা|টাকায়))?/i);
-    if (!match) return null;
-    const value = Number(match[1].replace(/,/g, ''));
-    return Number.isFinite(value) && value > 0 ? round2(value) : null;
+    const match = normalizeDigits(text).match(/(?:₹\s*)?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d{1,2})?)(?:\s*(?:rupees?|rs\.?|रुप(?:ये|ए|या)?|টাকা|টাকায়|ரூபாய்|રૂપિયા))?/i);
+    if (match) {
+      const value = Number(match[1].replace(/,/g, ''));
+      if (Number.isFinite(value) && value > 0) return round2(value);
+    }
+    for (const [pattern, val] of SPOKEN_AMOUNTS) {
+      if (pattern.test(text)) return val;
+    }
+    return null;
   }
 
   function stripLead(text) {
@@ -36,21 +56,33 @@
     const patterns = mode === 'credit'
       ? [
           /^(.+?)\s+(?:ko|ke naam|ke liye)\s+/i,
+          /^(.+?)\s+को\s+/u,
           /^(.+?)\s+la\s+/i,
-          /^(.+?)ला\s*/u,
-          /^(.+?)\s+ला\s+/u
+          /^(.+?)ला\s+/u,
+          /^(.+?)\s+ला\s+/u,
+          /^(.+?)কে\s+/u,
+          /^(.+?)\s+কে\s+/u,
+          /^(.+?)(?:ுக்கு|க்கு)\s+/u,
+          /^(.+?)ને\s+/u,
+          /^(.+?)\s+ને\s+/u,
+          /\b(?:credit|udhaar|udhar)\s+to\s+([^.,;!?]+?)(?:\s+(?:today|for|of)\b|[.,;!?]*$)/i,
+          /^(?:gave|give|added|add)\s+([A-Za-z][A-Za-z\s]{0,30}?)\s+(?:\d|₹|one|two|three|four|five|ten|twenty|fifty|hundred)/i
         ]
       : [
-          /^(.+?)\s+(?:se|ke paas se|ki taraf se)\s+/i,
+          /^(.+?)\s+(?:se|ne|ke paas se|ki taraf se)\s+/i,
+          /^(.+?)\s+(?:से|ने)\s+/u,
           /^(.+?)\s+kadun\s+/i,
-          /^(.+?)कडून\s*/u,
-          /^(.+?)\s+कडून\s+/u
+          /^(.+?)कडून\s+/u,
+          /^(.+?)\s+कडून\s+/u,
+          /^(.+?)\s+(?:paid|returned|gave\s+back)\s+/i,
+          /\bfrom\s+([^.,;!?]+?)(?:\s+(?:today|via|by)\b|[.,;!?]*$)/i
         ];
     for (const pattern of patterns) {
       const match = text.match(pattern);
       if (match?.[1]) {
-        const candidate = clean(match[1]).replace(/[,:;.!?]+$/g, '').trim();
-        if (candidate && !/^(?:aaj|today|आज)$/i.test(candidate)) return candidate;
+        let candidate = clean(match[1]).replace(/[,:;.!?]+$/g, '').trim();
+        if (mode === 'credit' && /ுக்கு\s+/u.test(text) && /[\u0B95-\u0BB9]$/u.test(candidate)) candidate += '\u0BCD';
+        if (candidate && !/^(?:aaj|today|आज|add|gave|give|record)$/i.test(candidate)) return candidate;
       }
     }
     return '';
@@ -175,18 +207,19 @@
       return { kind: 'query', query: 'total-outstanding', source: original };
     }
 
-    const paymentVerb = /(?:vasool|mil(?:e|a|i)|received|collected|payment\s+(?:of\s+)?|jama\s+hu(?:a|e)|bhar(?:a|e)|मिळाले|मिळाली|जमा|वसूल)/iu.test(text);
+    const paymentVerb = /(?:vasool|wapas|waapas|returned|paid|mil(?:e|a|i)|received|collected|payment\s+(?:of\s+)?|jama\s+hu(?:a|e)|bhar(?:a|e)|मिळाले|मिळाली|वापस|जमा|वसूल)/iu.test(text);
     if (paymentVerb) {
       const name = customer || matchCustomer(original, 'payment');
       if (!name || !amount) return { kind: 'invalid', reason: 'For a collection, include the customer name and amount.', source: original };
       return { kind: 'transaction', action: 'payment', customerName: name, amount, note: 'Customer payment received', source: original };
     }
 
-    const creditVerb = /(?:udhaar|udhar|credit|उधार|उधारी)/iu.test(text);
+    const creditVerb = /(?:udhaar|udhar|credit|samaan\s+diya|सामान\s+दिया|उधार|उधारी|बकाया|বাকিতে|বাকি|ধার|கடன்|கடனாக|ઉધાર)/iu.test(text);
     if (creditVerb) {
       const name = customer || matchCustomer(original, 'credit');
       if (!name || !amount) return { kind: 'invalid', reason: 'For udhaar, include the customer name and amount.', source: original };
-      return { kind: 'transaction', action: 'credit', customerName: name, amount, note: 'Udhaar given', source: original };
+      const note = /(?:samaan|सामान)/iu.test(text) ? 'Goods given on credit' : 'Udhaar given';
+      return { kind: 'transaction', action: 'credit', customerName: name, amount, note, source: original };
     }
 
     const saleVerb = /(?:cash\s+sale|sale|sales|vikri|विक्री|बिक्री)/iu.test(text);

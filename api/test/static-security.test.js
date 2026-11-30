@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root=path.resolve(import.meta.dirname,'../..');
+const __dirname=path.dirname(fileURLToPath(import.meta.url));
+const root=path.resolve(__dirname,'../..');
 
 test('frontend does not assign untrusted values through innerHTML', () => {
   const app=fs.readFileSync(path.join(root,'web/app.js'),'utf8');
@@ -248,12 +250,12 @@ test('new deployment uses supported Node 26 and PostgreSQL 17 patch release imag
   const docker=fs.readFileSync(path.join(root,'Dockerfile'),'utf8');
   const compose=fs.readFileSync(path.join(root,'docker-compose.yml'),'utf8');
   const pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
-  assert.match(docker,/node:(22|26)-bookworm-slim/);
+  assert.match(docker,/node:26-bookworm-slim/);
   assert.match(compose,/postgres:17\.12-alpine/);
-  assert.ok(pkg.engines.node === '>=26.0.0' || pkg.engines.node === '>=22.0.0');
-  assert.ok(pkg.dependencies.jose === '6.2.17' || pkg.dependencies.jose?.startsWith('^6.'));
-  assert.ok(pkg.dependencies['express-rate-limit'] === '8.7.4' || pkg.dependencies['express-rate-limit']?.startsWith('^7.'));
-  assert.ok(pkg.devDependencies.vite === '8.3.8' || pkg.devDependencies.vite?.startsWith('^6.'));
+  assert.equal(pkg.engines.node,'>=26.0.0');
+  assert.equal(pkg.dependencies.jose,'6.2.17');
+  assert.equal(pkg.dependencies['express-rate-limit'],'8.7.4');
+  assert.equal(pkg.devDependencies.vite,'8.3.8');
 });
 
 
@@ -315,8 +317,8 @@ test('production uses a shared Valkey rate-limit store across API replicas', () 
   assert.match(compose,/REDIS_URL: \$\{REDIS_URL\}/);
   assert.match(compose,/condition: service_healthy/);
   assert.match(env,/^REDIS_URL=/m);
-  assert.ok(pkg.dependencies.redis === '6.3.1' || pkg.dependencies.redis?.startsWith('^4.'));
-  assert.ok(pkg.dependencies['rate-limit-redis'] === '4.2.2' || pkg.dependencies['rate-limit-redis']?.startsWith('^4.'));
+  assert.equal(pkg.dependencies.redis,'6.3.1');
+  assert.equal(pkg.dependencies['rate-limit-redis'],'4.2.2');
   assert.equal(pkg.version,'1.2.1');
 });
 

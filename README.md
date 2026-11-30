@@ -87,7 +87,7 @@ Requirements: Linux VPS, Docker Engine + Docker Compose plugin, DNS pointed at t
 
 ### Database migrations
 
-`db/init/001-bootstrap.sh` and `002-schema.sql` initialise the base schema. `003-business-operations.sql` adds products, inventory, POS, purchases and expenses. `004-shop-profile.sql` adds shop receipt/profile fields, POS receipt records and product client IDs. `005-customer-offline-ids.sql` adds stable customer client IDs for offline creation. `006-payment-webhook-idempotency.sql` adds provider payment-ID deduplication and retry-safe payment webhook ordering. `007-reminder-unknown-outcome.sql` moves expired WhatsApp worker claims to manual review instead of blindly resending messages with ambiguous provider outcomes. PostgreSQL runs init scripts only when the data directory is empty.
+`db/init/001-bootstrap.sh` and `002-schema.sql` initialise the base schema. `003-business-operations.sql` adds products, inventory, POS, purchases and expenses. `004-shop-profile.sql` adds shop receipt/profile fields, POS receipt records and product client IDs. `005-customer-offline-ids.sql` adds stable customer client IDs for offline creation. `006-payment-webhook-idempotency.sql` adds provider payment-ID deduplication and retry-safe payment webhook ordering. `007-reminder-unknown-outcome.sql` moves expired WhatsApp worker claims to manual review instead of blindly resending messages with ambiguous provider outcomes. `008-transaction-reversals.sql` adds non-destructive compensating reversals (`reversed_transaction_id`, `reversal_reason`, and single-reversal uniqueness) so owners/managers can correct mistaken udhaar or payment entries without deleting financial history. PostgreSQL runs init scripts only when the data directory is empty.
 
 For a **new empty database**, Docker Compose runs all files in lexical order. For an existing installation, take a verified backup, then apply only unapplied migrations in order using `psql` as a database administrator:
 
@@ -97,6 +97,7 @@ psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 -f db/init/004-shop-profile.sql
 psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 -f db/init/005-customer-offline-ids.sql
 psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 -f db/init/006-payment-webhook-idempotency.sql
 psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 -f db/init/007-reminder-unknown-outcome.sql
+psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 -f db/init/008-transaction-reversals.sql
 ```
 
 Do not reapply the base bootstrap/schema blindly, and never run `docker compose down -v` against a database containing wanted data. Record each migration applied in your deployment change log.
@@ -163,6 +164,29 @@ Configured languages: Hindi, Marathi, Bengali, Tamil, Gujarati and Indian Englis
 
 No native-speaker session has been completed in this workspace. Do not publish language accuracy claims until real speakers have tested the deployed app in realistic shop noise and the measured results have been reviewed.
 
+## Local Docker Compose quickstart (for evaluation)
+
+For local testing on `http://localhost:8080` without a public domain or HTTPS certificates, use `docker-compose.local.yml`:
+
+```bash
+# One-command startup (creates .env.local from .env.local.example if missing):
+sh scripts/start-local.sh
+# Or manually:
+cp .env.local.example .env.local
+docker compose --env-file .env.local -f docker-compose.local.yml up --build
+```
+
+Then open `http://localhost:8080` (and check `http://localhost:8080/healthz`). Use `docker-compose.yml` with `.env` for hardened HTTPS VPS deployment.
+
+## Hackathon submission & audit reports
+
+- `AUDIT_REPORT_INITIAL.md` — Baseline forensic audit of the original archive.
+- `IMPLEMENTATION_REPORT.md` — All code, schema, test, and configuration changes completed.
+- `SECURITY_REPORT.md` — Security & privacy audit findings and remediations.
+- `TEST_REPORT.md` — Executed tests and honest `PASS` / `BLOCKED` / `NOT TESTED` matrix.
+- `AUDIT_REPORT_FINAL.md` — Independent final audit and readiness verdicts.
+- `submission/DEMO_SCRIPT.md`, `submission/PITCH_DECK.pdf`, `submission/FINAL_CHECKLIST.md` — Hackathon submission assets.
+
 ## Local development and release verification
 
 Requires Node.js 26 LTS or newer (the Docker image uses Node 26). Configure a local PostgreSQL database and `.env` (use `NODE_ENV=development` locally), then:
@@ -188,6 +212,6 @@ npm run build
 
 ## Current verification boundary
 
-This package was checked locally: **70/70 Node tests passed**, 14 JavaScript syntax checks passed via the release verifier, and all three shell scripts passed `sh -n`. The verifier confirmed 35 required release files, 161 unique static UI IDs with no missing selectors, no `innerHTML` assignments in the main UI, the current service-worker cache version and offline routes. The native-speaker sheet contains 120 planned slots. Synthetic language fixtures and the language-evaluation CLI are separate from real speech accuracy.
+This package was checked locally: **83/83 Node tests passed**, 14 JavaScript syntax checks passed via the release verifier, and all three shell scripts passed `sh -n`. The verifier confirmed 37 required release files, 162 unique static UI IDs with no missing selectors, no `innerHTML` assignments in the main UI, the current service-worker cache version and offline routes. The native-speaker sheet contains 120 planned slots. Synthetic language fixtures and the language-evaluation CLI are separate from real speech accuracy.
 
-The workspace has Node.js 22.16 in the verification environment; the hardened release targets Node.js 26, which was not available locally. Docker and `psql` are also unavailable. The npm registry request timed out, so dependencies could not be installed, no `package-lock.json` could be generated, and the Vite production build could not be run here. This is therefore a **feature-complete staging candidate**, not a locally verified production build or production-certified service. PostgreSQL policy execution, Docker boot, HTTPS deployment, provider calls, payment settlement, WhatsApp delivery, real microphone testing, backup restore, load tests, penetration testing and third-party security review still require a live staging environment. Rate-limit counters are shared via Valkey, but measured horizontal scale, database capacity and managed failover have not been load-tested. The included Compose topology is a single-host deployment, not a high-availability cluster; production multi-host deployment needs a managed/HA PostgreSQL service, managed/HA Valkey, a load balancer, external object storage for encrypted backups, and central logs/metrics. Razorpay links can remain payable until expiry/cancellation if the underlying cash/ledger balance changes; reconcile payment links against the current customer balance before accepting a payment as final. WhatsApp API acceptance is not proof of delivery, and the provider may retry or duplicate delivery in edge cases.
+The workspace has Node.js 18.20.4 in the verification environment; the hardened release targets Node.js 26, which was not available locally. Docker and `psql` are also unavailable. The npm registry request timed out, so dependencies could not be installed, no `package-lock.json` could be generated, and the Vite production build could not be run here. This is therefore a **feature-complete staging candidate**, not a locally verified production build or production-certified service. PostgreSQL policy execution, Docker boot, HTTPS deployment, provider calls, payment settlement, WhatsApp delivery, real microphone testing, backup restore, load tests, penetration testing and third-party security review still require a live staging environment. Rate-limit counters are shared via Valkey, but measured horizontal scale, database capacity and managed failover have not been load-tested. The included Compose topology is a single-host deployment, not a high-availability cluster; production multi-host deployment needs a managed/HA PostgreSQL service, managed/HA Valkey, a load balancer, external object storage for encrypted backups, and central logs/metrics. Razorpay links can remain payable until expiry/cancellation if the underlying cash/ledger balance changes; reconcile payment links against the current customer balance before accepting a payment as final. WhatsApp API acceptance is not proof of delivery, and the provider may retry or duplicate delivery in edge cases.

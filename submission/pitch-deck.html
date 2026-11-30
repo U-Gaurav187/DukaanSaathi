@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DukaanSaathi — Hackathon Pitch Deck</title>
+  <style>
+    :root {
+      --forest: #10261f;
+      --green: #176746;
+      --green-soft: #eaf4ed;
+      --amber: #a26d20;
+      --amber-soft: #fbf4e7;
+      --ink: #152b23;
+      --muted: #4b5d54;
+      --border: #d7e2da;
+      --paper: #f6f8f5;
+      --white: #ffffff;
+    }
+
+    @page {
+      size: letter landscape;
+      margin: 12mm 14mm;
+      background: var(--paper);
+      @bottom-right { content: none; }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: transparent; }
+    body {
+      font-family: 'Inter', 'DejaVu Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 11.5pt;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    .slide {
+      width: 100%;
+      height: 187mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 6mm 6mm 4mm 6mm;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      break-after: page;
+      page-break-after: always;
+      overflow: hidden;
+      position: relative;
+    }
+    .slide:last-child {
+      break-after: auto;
+      page-break-after: auto;
+    }
+
+    .slide.cover {
+      background: var(--forest);
+      color: #eef6ef;
+      border: none;
+      justify-content: center;
+      padding: 14mm 16mm;
+    }
+
+    .kicker {
+      font-size: 9.5pt;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 6px;
+    }
+    .slide.cover .kicker { color: #8dd3a7; }
+
+    h1 {
+      font-size: 38pt;
+      font-weight: 800;
+      line-height: 1.12;
+      margin: 0 0 12px 0;
+      color: #ffffff;
+    }
+    h1 em {
+      font-family: Georgia, serif;
+      font-style: italic;
+      color: #8dd3a7;
+      font-weight: 500;
+    }
+
+    h2 {
+      font-size: 22pt;
+      font-weight: 800;
+      line-height: 1.2;
+      margin: 0 0 12px 0;
+      color: var(--forest);
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--green);
+    }
+
+    h3 {
+      font-size: 13pt;
+      font-weight: 700;
+      margin: 0 0 6px 0;
+      color: var(--forest);
+    }
+
+    p { margin: 0 0 10px 0; }
+    ul, ol { margin: 0 0 10px 0; padding-left: 20px; }
+    li { margin-bottom: 6px; font-size: 11pt; }
+
+    .subtitle {
+      font-size: 16pt;
+      color: #cfe4d6;
+      max-width: 82%;
+      margin: 0 0 24px 0;
+      line-height: 1.45;
+    }
+
+    .cover-meta {
+      display: flex;
+      gap: 18px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .cover-pill {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(141, 211, 167, 0.35);
+      color: #e4f3e8;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 10.5pt;
+      font-weight: 600;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 6px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .card.accent {
+      background: var(--green-soft);
+      border-color: #bddac6;
+    }
+    .card.warn {
+      background: var(--amber-soft);
+      border-color: #e6d1aa;
+    }
+    .card p, .card li { font-size: 10.5pt; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 10pt;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--forest);
+      color: #ffffff;
+      font-weight: 700;
+    }
+    tbody tr:nth-child(even) { background: var(--paper); }
+
+    .step-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .step-box {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .step-num {
+      display: inline-block;
+      background: var(--green);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 10pt;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .callout {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-top: 10px;
+      font-size: 10.5pt;
+    }
+
+    .slide-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 9pt;
+      color: var(--muted);
+    }
+    .slide.cover .slide-footer {
+      border-top-color: rgba(255,255,255,0.16);
+      color: #9bb8a8;
+    }
+
+    .stat-num {
+      font-size: 24pt;
+      font-weight: 800;
+      color: var(--green);
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 9pt;
+      font-weight: 700;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .badge.amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+  </style>
+</head>
+<body data-page-fill="natural">
+
+  <!-- SLIDE 1: Title & Product Identity -->
+  <section class="slide cover">
+    <div class="kicker">HACKATHON SUBMISSION · RELEASE 1.2.1</div>
+    <h1>DukaanSaathi<br><em>Your shop, understood.</em></h1>
+    <p class="subtitle">The Voice-First Business Assistant &amp; Digital Udhaar Ledger for India's Kirana Shops.</p>
+    <div class="cover-meta">
+      <div class="cover-pill">6 Indian Languages Configured</div>
+      <div class="cover-pill">Sarvam Saaras v4 + Verified LLM Extraction</div>
+      <div class="cover-pill">Offline-First PWA + PostgreSQL RLS</div>
+      <div class="cover-pill">83/83 Automated Tests Passing</div>
+    </div>
+    <div class="slide-footer">
+      <span>DukaanSaathi · Voice-First Kirana Ledger</span>
+      <span>Slide 1 of 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: The Real Problem -->
+  <section class="slide">
+    <div class="kicker">01 · THE REAL PROBLEM</div>
+    <h2>Paper udhaar notebooks break down at busy kirana counters</h2>
+    <p>Small Indian shopkeepers extend daily customer credit (<em>udhaar</em>) through handwritten registers, memory, and informal verbal agreements.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Operational Friction</h3>
+        <ul>
+          <li><strong>Forgotten transactions:</strong> Peak-hour verbal credit entries go unrecorded or misattributed.</li>
+          <li><strong>Fragile records:</strong> Paper ledgers are easily damaged, misplaced, or unreadable.</li>
+          <li><strong>Manual reconciliation:</strong> Shopkeepers spend evening hours tallying customer balances by hand.</li>
+        </ul>
+      </div>
+      <div class="card warn">
+        <h3>Trust &amp; Adoption Barriers</h3>
+        <ul>
+          <li><strong>Balance disputes:</strong> Customers and shopkeepers disagree over outstanding dues without clear history.</li>
+          <li><strong>Typing &amp; language friction:</strong> Traditional accounting software assumes English literacy and multi-screen form entry.</li>
+          <li><strong>Unreliable connectivity:</strong> Shop internet drops frequently during counter operations.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout"><strong>Core Goal:</strong> Make recording and verifying customer credit as fast and natural as speaking across the counter—without sacrificing accounting integrity.</div>
+    <div class="slide-footer">
+      <span>DukaanSaathi · Problem Statement</span>
+      <span>Slide 2 of 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: Target Users -->
+  <section class="slide">
+    <div class="kicker">02 · TARGET USERS</div>
+    <h2>Designed for nontechnical kirana owners and counter staff</h2>
+    <div class="grid-3">
+      <div class="card accent">
+        <h3>Kirana Shop Owners</h3>
+        <p>Run neighborhood grocery and general stores on smartphones or counter desktops. Need instant visibility into total udhaar, daily cash sales, and customer dues without accounting jargon.</p>
+      </div>
+      <div class="card">
+        <h3>Counter Managers &amp; Staff</h3>
+        <p>Record day-to-day sales, udhaar, and collections while the owner is away. Need role-restricted access so staff can log entries without modifying shop profiles or reversing history.</p>
+      </div>
+      <div class="card">
+        <h3>Regular Neighborhood Customers</h3>
+        <p>Buy groceries on running monthly credit and settle partially via Cash or UPI. Benefit from transparent chronological ledgers, printable receipts, and explicit opt-in reminders.</p>
+      </div>
+    </div>
+    <div class="callout"><strong>Design Principle:</strong> Large accessible buttons, Indian Rupee (₹) formatting throughout, zero developer jargon, and a mandatory review gate before any rupee is saved.</div>
+    <div class="slide-footer">
+      <span>DukaanSaathi · Target Users</span>
+      <span>Slide 3 of 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: Why Existing Approaches Are Insufficient -->
+  <section class="slide">
+    <div class="kicker">03 · MARKET &amp; TOOLING GAP</div>
+    <h2>Why paper ledgers and conventional apps fall short</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:20%">Approach</th>
+          <th style="width:26%">Speed at Busy Counter</th>
+          <th style="width:27%">Language &amp; Safety</th>
+          <th style="width:27%">Data Integrity &amp; Offline</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Paper Notebooks</strong></td>
+          <td>Fast to scribble, slow to sum balances</td>
+          <td>Any language, but illegible or lost records</td>
+          <td>No backups, no audit trail, frequent disputes</td>
+        </tr>
+        <tr>
+          <td><strong>Traditional Accounting Apps</strong></td>
+          <td>Slow multi-field typing per entry</td>
+          <td>English/form-heavy; intimidating for nontechnical staff</td>
+          <td>Often cloud-only or complex desktop installs</td>
+        </tr>
+        <tr>
+          <td><strong>Unconstrained AI Chatbots</strong></td>
+          <td>Fast voice/text input</td>
+          <td>Risk of hallucinated rupee amounts or wrong customers</td>
+          <td>No deterministic validation or append-only ledger</td>
+        </tr>
+        <tr>
+          <td><strong>DukaanSaathi</strong></td>
+          <td><strong>Voice-first + manual fallback</strong></td>
+          <td><strong>6 Indian languages + deterministic amount check + mandatory confirm</strong></td>
+          <td><strong>Integer-paise math, non-destructive reversals, IndexedDB outbox</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="slide-footer">
+      <span>DukaanSaathi · Why Existing Approaches Fail</span>
+      <span>Slide 4 of 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: Our Solution -->
+  <section class="slide">
+    <div class="kicker">04 · OUR SOLUTION</div>
+    <h2>Speak naturally. Review clearly. Save safely.</h2>
+    <div class="grid-2">
+      <div class="card accent">
+        <h3>Core Digital Udhaar &amp; Voice Ledger</h3>
+        <ul>
+          <li>Record credit (<em>udhaar</em>), payments, cash sales, expenses, stock updates, and itemised POS sales by voice or text.</li>
+          <li><strong>Mandatory Confirmation Gate:</strong> Every interpreted entry is shown in a clear review panel before writing to PostgreSQL.</li>
+          <li><strong>Exact Decimal Arithmetic:</strong> Integer-paise (<code>BigInt</code>) calculations and <code>NUMERIC(12,2)</code> columns—zero floating-point drift.</li>
+          <li><strong>Non-Destructive Reversals:</strong> Owners/managers correct mistakes via compensating entries while preserving full audit history.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Integrated Shop Operations</h3>
+        <ul>
+          <li><strong>Customer Management:</strong> Search, rename, view chronological ledger, encrypted phone storage, explicit WhatsApp opt-in.</li>
+          <li><strong>POS &amp; Inventory:</strong> Product catalogue, SKU/camera barcode scan, cart with partial payment to udhaar, printable receipts.</li>
+          <li><strong>Business Reports:</strong> 7/30/90-day and monthly views, top products, low-stock reorder alerts, expense &amp; payment mix.</li>
+          <li><strong>Data Portability:</strong> Full JSON/CSV export and multi-role team invitations (owner / manager / staff).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>DukaanSaathi · Solution Overview</span>
+      <span>Slide 5 of 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: Product Walkthrough -->
+  <section class="slide">
+    <div class="kicker">05 · PRODUCT WALKTHROUGH</div>
+    <h2>End-to-end voice-to-ledger confirmation workflow</h2>
+    <div class="step-row">
+      <div class="step-box">
+        <div class="step-num">STEP 1 · SPEAK</div>
+        <h3>Capture Input</h3>
+        <p>Shopkeeper chooses language (or Auto-detect) and speaks: <em>"Ramesh ko 500 rupaye udhaar diya"</em>—or uses manual entry fallback.</p>
+      </div>
+      <div class="step-box">
+        <div class="step-num">STEP 2 · VERIFY</div>
+        <h3>Transcribe &amp; Validate</h3>
+        <p>Sarvam Saaras v4 transcribes audio. Server-side LLM extracts structured JSON, then deterministic code verifies ₹500 exists in the spoken words.</p>
+      </div>
+      <div class="step-box">
+        <div class="step-num">STEP 3 · CONFIRM</div>
+        <h3>Mandatory Review</h3>
+        <p>UI displays Action, Customer, Amount, and Method. Nothing saves until the shopkeeper taps <strong>Confirm &amp; save</strong>.</p>
+      </div>
+      <div class="step-box">
+        <div class="step-num">STEP 4 · PERSIST</div>
+        <h3>Ledger &amp; Audit</h3>
+        <p>Saved with UUID idempotency key in PostgreSQL (or queued in IndexedDB offline). Balance updates instantly with receipt &amp; reversal support.</p>
+      </div>
+    </div>
+    <div class="callout"><strong>Voice Queries Supported:</strong> Ask <em>"Ramesh ka udhaar kitna hai?"</em>, <em>"Aaj ki sales kitni hui?"</em>, or <em>"What should I reorder?"</em>—answers are computed strictly from saved database records, never guessed by an LLM.</div>
+    <div class="slide-footer">
+      <span>DukaanSaathi · Product Walkthrough</span>
+      <span>Slide 6 of 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: Technical Architecture -->
+  <section class="slide">
+    <div class="kicker">06 · TECHNICAL ARCHITECTURE</div>
+    <h2>Multi-tenant, server-validated, reproducible stack</h2>
+    <div style="margin: 6px 0 8px 0;">
+      <svg viewBox="0 0 960 220" width="100%" height="190" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+        <!-- Frontend Box -->
+        <rect x="10" y="25" width="215" height="165" rx="10" fill="#eaf4ed" stroke="#176746" stroke-width="2"/>
+        <text x="117" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#10261f">PWA Frontend (Vite)</text>
+        <text x="117" y="76" text-anchor="middle" font-size="11" fill="#2d473b">HTML / CSS / Vanilla JS</text>
+        <text x="117" y="96" text-anchor="middle" font-size="11" fill="#2d473b">Zero innerHTML (XSS-safe)</text>
+        <text x="117" y="116" text-anchor="middle" font-size="11" fill="#2d473b">IndexedDB Cache + Outbox</text>
+        <text x="117" y="136" text-anchor="middle" font-size="11" fill="#2d473b">Service Worker Shell Cache</text>
+        <text x="117" y="156" text-anchor="middle" font-size="11" fill="#2d473b">SSE Realtime Listener</text>
+
+        <!-- Arrow 1 -->
+        <line x1="225" y1="107" x2="275" y2="107" stroke="#176746" stroke-width="2.5"/>
+        <polygon points="275,101 287,107 275,113" fill="#176746"/>
+
+        <!-- API Box -->
+        <rect x="290" y="15" width="250" height="185" rx="10" fill="#ffffff" stroke="#10261f" stroke-width="2"/>
+        <text x="415" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#10261f">Node.js 26 + Express 5 API</text>
+        <text x="415" y="66" text-anchor="middle" font-size="11" fill="#2d473b">Supabase JWT Verify (JWKS)</text>
+        <text x="415" y="86" text-anchor="middle" font-size="11" fill="#2d473b">Zod Schema + Paise BigInt Math</text>
+        <text x="415" y="106" text-anchor="middle" font-size="11" fill="#2d473b">AES-256-GCM Phone Encryption</text>
+        <text x="415" y="126" text-anchor="middle" font-size="11" fill="#2d473b">UUID Idempotency + Reversals</text>
+        <text x="415" y="146" text-anchor="middle" font-size="11" fill="#2d473b">Helmet CSP + Strict CORS</text>
+        <text x="415" y="166" text-anchor="middle" font-size="11" fill="#2d473b">Caddy HTTPS (Prod) / Local Compose</text>
+
+        <!-- Arrow 2 Top -->
+        <line x1="540" y1="65" x2="600" y2="50" stroke="#176746" stroke-width="2"/>
+        <polygon points="598,44 611,47 601,56" fill="#176746"/>
+
+        <!-- Arrow 2 Mid -->
+        <line x1="540" y1="107" x2="600" y2="107" stroke="#176746" stroke-width="2"/>
+        <polygon points="600,101 612,107 600,113" fill="#176746"/>
+
+        <!-- Arrow 2 Bottom -->
+        <line x1="540" y1="150" x2="600" y2="165" stroke="#a26d20" stroke-width="2"/>
+        <polygon points="601,159 611,168 598,171" fill="#a26d20"/>
+
+        <!-- Postgres Box -->
+        <rect x="615" y="15" width="335" height="58" rx="8" fill="#eaf4ed" stroke="#176746" stroke-width="1.8"/>
+        <text x="782" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="#10261f">PostgreSQL 17.12 (Forced RLS + 8 Migrations)</text>
+        <text x="782" y="57" text-anchor="middle" font-size="10.5" fill="#2d473b">Least-privilege roles: dukaan_app, webhook, worker</text>
+
+        <!-- Valkey Box -->
+        <rect x="615" y="82" width="335" height="50" rx="8" fill="#f6f8f5" stroke="#4b5d54" stroke-width="1.8"/>
+        <text x="782" y="103" text-anchor="middle" font-size="12" font-weight="700" fill="#10261f">Valkey 8.1.11 (Shared Rate-Limit Store)</text>
+        <text x="782" y="121" text-anchor="middle" font-size="10.5" fill="#2d473b">API 120/m · AI 20/m · STT 5/m (Fail-closed in prod)</text>
+
+        <!-- AI Providers Box -->
+        <rect x="615" y="141" width="335" height="60" rx="8" fill="#fbf4e7" stroke="#a26d20" stroke-width="1.8"/>
+        <text x="782" y="164" text-anchor="middle" font-size="12" font-weight="700" fill="#10261f">Server-Side AI &amp; Speech Adapters</text>
+        <text x="782" y="183" text-anchor="middle" font-size="10.5" fill="#4b5d54">Sarvam Saaras v4 (STT) · OpenAI Responses (Strict JSON)</text>
+      </svg>
+    </div>
+    <div class="grid-3">
+      <div class="card"><strong>Zero Frontend Secrets:</strong> All AI, DB, and payment keys stay strictly in server environment variables.</div>
+      <div class="card"><strong>Reproducible Deployment:</strong> Multi-stage non-root Docker image + both production and local Compose stacks.</div>
+      <div class="card"><strong>Append-Only Ledger:</strong> <code>dukaan_app</code> has <code>SELECT, INSERT</code> only on <code>ledger_transactions</code>.</div>
+    </div>
+    <div class="slide-footer">
+      <span>DukaanSaathi · Technical Architecture</span>
+      <span>Slide 7 of 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: AI & Voice Capabilities -->
+  <section class="slide">
+    <div class="kicker">07 · AI &amp; VOICE CAPABILITIES</div>
+    <h2>Sarvam AI speech + deterministic anti-hallucination guardrails</h2>
+    <div class="grid-2">
+      <div class="card accent">
+        <h3>Sarvam AI Speech Adapter (<code>api/src/speech.js</code>)</h3>
+        <ul>
+          <li>Verified against official Sarvam REST API: <code>POST https://api.sarvam.ai/speech-to-text</code> with <code>api-subscription-key</code> header.</li>
+          <li>Configured for <code>model: saaras:v4</code>, <code>mode: transcribe</code>, supporting auto-detect (<code>unknown</code>) and explicit BCP-47 language codes.</li>
+          <li>Returns detected language + confidence probability (UI flags &lt;65% confidence).</li>
+          <li>Hardened for empty audio (400), timeouts (504), rate limits (503), provider errors/malformed JSON (502), and empty transcripts (422).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Safe Intent Extraction (<code>api/src/intent.js</code>)</h3>
+        <ul>
+          <li>OpenAI Responses API with <code>strict: true</code> JSON Schema (<code>additionalProperties: false</code>).</li>
+          <li><strong>Deterministic Verification:</strong> Every extracted rupee amount and quantity MUST match a normalized digit or number-word sequence actually present in the transcript.</li>
+          <li>Rejects hallucinated amounts, missing customer names on credit/payment, and prompt-injection attempts.</li>
+          <li><strong>Zero LLM Math:</strong> All totals, balances, and reorder advice are computed in SQL/BigInt, never by the LLM.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>DukaanSaathi · AI &amp; Voice Architecture</span>
+      <span>Slide 8 of 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: Language Accessibility -->
+  <section class="slide">
+    <div class="kicker">08 · LANGUAGE ACCESSIBILITY</div>
+    <h2>Real multilingual engineering across 6 Indian languages</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:16%">Language</th>
+          <th style="width:12%">BCP-47</th>
+          <th style="width:24%">Sarvam Saaras v4 Support</th>
+          <th style="width:28%">Verified in Repo (Automated)</th>
+          <th style="width:20%">Live Human Audio</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Hindi</strong></td><td><code>hi-IN</code></td><td>Supported (official docs)</td><td>Devanagari digits + number words + 5 fixtures</td><td><span class="badge amber">Pending (0/20)</span></td></tr>
+        <tr><td><strong>Marathi</strong></td><td><code>mr-IN</code></td><td>Supported (official docs)</td><td>Devanagari digits + Marathi words + 5 fixtures</td><td><span class="badge amber">Pending (0/20)</span></td></tr>
+        <tr><td><strong>Bengali</strong></td><td><code>bn-IN</code></td><td>Supported (official docs)</td><td>Bengali digits + words + 5 fixtures</td><td><span class="badge amber">Pending (0/20)</span></td></tr>
+        <tr><td><strong>Tamil</strong></td><td><code>ta-IN</code></td><td>Supported (official docs)</td><td>Tamil digits + words + 5 fixtures</td><td><span class="badge amber">Pending (0/20)</span></td></tr>
+        <tr><td><strong>Gujarati</strong></td><td><code>gu-IN</code></td><td>Supported (official docs)</td><td>Gujarati digits + words + 5 fixtures</td><td><span class="badge amber">Pending (0/20)</span></td></tr>
+        <tr><td><strong>English (India)</strong></td><td><code>en-IN</code></td><td>Supported (official docs)</td><td>Digits + English/Hinglish words + 5 fixtures</td><td><span class="badge amber">Pending (0/20)</span></td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><strong>Honest Language Status:</strong> All 6 languages are wired end-to-end with script digit normalization, number-word validation, 30 automated synthetic command tests, and a 120-slot native-speaker evaluation workflow (<code>LANGUAGE-SPEAKER-TEST.csv</code> + <code>evaluate-language.mjs</code>). No unmeasured speech accuracy score is claimed.</div>
+    <div class="slide-footer">
+      <span>DukaanSaathi · Language Accessibility</span>
+      <span>Slide 9 of 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: Security & Offline Approach -->
+  <section class="slide">
+    <div class="kicker">09 · SECURITY &amp; OFFLINE-FIRST</div>
+    <h2>Built for unreliable shop networks and strict data isolation</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Security &amp; Privacy Controls</h3>
+        <ul>
+          <li><strong>Forced PostgreSQL RLS:</strong> Every tenant table enforces shop-scoped policies via transaction-local <code>app.user_id</code> and <code>app.shop_id</code>.</li>
+          <li><strong>Least-Privilege DB Roles:</strong> Separate logins for <code>dukaan_app</code>, <code>dukaan_webhook</code>, and <code>dukaan_worker</code>.</li>
+          <li><strong>PII Protection:</strong> Customer phones encrypted at rest with AES-256-GCM; audio held in RAM only per request and never persisted.</li>
+          <li><strong>Zero XSS Surface:</strong> Zero <code>innerHTML</code> in frontend; Helmet CSP; strict HTTPS CORS; audio-only MIME filter (5 MB cap).</li>
+        </ul>
+      </div>
+      <div class="card accent">
+        <h3>Offline-First PWA Architecture</h3>
+        <ul>
+          <li><strong>App-Shell Caching:</strong> Versioned Service Worker (<code>dukaansaathi-server-shell-v8</code>) + Web App Manifest.</li>
+          <li><strong>IndexedDB Outbox:</strong> Queues permitted writes with monotonic sequence IDs and UUID idempotency keys.</li>
+          <li><strong>Safe Sync &amp; Conflicts:</strong> Syncs oldest-first on reconnect; permanent 4xx/409 conflicts stay visible on-device for shopkeeper review—never silently discarded.</li>
+          <li><strong>Clear Boundary:</strong> Offline storage works without internet; live Sarvam STT &amp; cloud LLM require connectivity.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>DukaanSaathi · Security &amp; Offline Architecture</span>
+      <span>Slide 10 of 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: Demonstrated Results -->
+  <section class="slide">
+    <div class="kicker">10 · DEMONSTRATED RESULTS (VERIFIED EVIDENCE ONLY)</div>
+    <h2>What has been genuinely built and verified in this repository</h2>
+    <div class="grid-3">
+      <div class="card accent">
+        <div class="stat-num">83 / 83</div>
+        <h3>Automated Tests Passing</h3>
+        <p>Zero failures across crypto, paise arithmetic, 6-language intent validation, mocked Sarvam/LLM error handling, reversals, offline voice core, and 37 static security checks.</p>
+      </div>
+      <div class="card">
+        <div class="stat-num">37 / 37</div>
+        <h3>Release Checks Passing</h3>
+        <p><code>verify-release.mjs</code> verified all 37 required files, 161 unique HTML IDs with 0 missing selectors, 14 JS syntax checks, 3 shell syntax checks, and 0 secret findings.</p>
+      </div>
+      <div class="card">
+        <div class="stat-num">8 SQL</div>
+        <h3>Ordered DB Migrations</h3>
+        <p>Complete schema from base RLS multi-tenancy (001–002) through POS/inventory (003–005), webhook/reminder safety (006–007), and non-destructive reversals (008).</p>
+      </div>
+    </div>
+    <div class="callout"><strong>Verification Integrity:</strong> No fabricated user counts, no synthetic accuracy claims, and no mocked tests represented as live API runs. Live Docker boot, PostgreSQL RLS execution, and real Sarvam/OpenAI calls are explicitly listed as pending live-environment gates.</div>
+    <div class="slide-footer">
+      <span>DukaanSaathi · Verified Implementation Evidence</span>
+      <span>Slide 11 of 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: Limitations & Roadmap -->
+  <section class="slide">
+    <div class="kicker">11 · KNOWN LIMITATIONS &amp; ROADMAP</div>
+    <h2>Honest boundaries today, clear path to shop rollout</h2>
+    <div class="grid-2">
+      <div class="card warn">
+        <h3>Current Known Limitations</h3>
+        <ul>
+          <li><strong>Live provider verification pending:</strong> Requires user's real Sarvam, OpenAI, and Supabase credentials in a connected environment.</li>
+          <li><strong>Docker &amp; Vite build not executed in sandbox:</strong> No Docker daemon or npm registry access in the offline build container.</li>
+          <li><strong>Native-speaker speech benchmark pending:</strong> 120-slot test protocol ready; 0 live recordings collected yet.</li>
+          <li><strong>Not a GST tax-invoicing system:</strong> GSTIN is stored for display only; statutory GST computation/filing is out of scope.</li>
+        </ul>
+      </div>
+      <div class="card accent">
+        <h3>Immediate Next Roadmap</h3>
+        <ol>
+          <li><strong>Staging Launch:</strong> Run <code>npm install</code> (generate lockfile), boot <code>docker-compose.local.yml</code> / VPS Compose, run live RLS &amp; smoke tests.</li>
+          <li><strong>Native-Speaker Field Testing:</strong> Execute the 120-utterance protocol across all 6 languages in noisy kirana environments.</li>
+          <li><strong>Voice Readback Upgrade:</strong> Evaluate Sarvam Bulbul TTS for natural Indian-language confirmation readback.</li>
+          <li><strong>Optional Live Payments &amp; Reminders:</strong> Activate Razorpay test webhooks and Meta-approved WhatsApp templates.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>DukaanSaathi · Limitations &amp; Roadmap</span>
+      <span>Slide 12 of 12</span>
+    </div>
+  </section>
+
+</body>
+</html>

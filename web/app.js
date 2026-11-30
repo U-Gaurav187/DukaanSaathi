@@ -298,7 +298,56 @@ function entryRow(tx) {
     receiptButton.type = 'button';
     receiptButton.addEventListener('click', () => isCloudReady() ? createReceipt(tx) : printLocalLedgerReceipt(tx));
   }
+  const canReverse = tx.id && ['credit','payment'].includes(tx.type) && !tx.reversedTransactionId && !tx.isReversed && !state.transactions.some(item => item.reversedTransactionId === tx.id);
+  if (canReverse) {
+    const reverseButton = addTextElement(row, 'button', 'receipt-mini', 'Reverse');
+    reverseButton.type = 'button';
+    reverseButton.title = 'Record a compensating reversal entry without deleting history';
+    reverseButton.addEventListener('click', () => reverseTransaction(tx));
+  } else if (tx.isReversed || state.transactions.some(item => item.reversedTransactionId === tx.id)) {
+    addTextElement(row, 'span', 'soft-count', 'Reversed');
+  }
   return row;
+}
+async function reverseTransaction(tx) {
+  const reason = window.prompt(`Enter reason to reverse ${transactionLabel(tx)} (${Core.money(tx.amount)}):`, 'Entered by mistake');
+  if (reason === null) return;
+  const trimmed = reason.trim();
+  if (trimmed.length < 3) { toast('Please provide at least 3 characters for the reversal reason.'); return; }
+  const clientId = makeId();
+  if (isCloudReady()) {
+    try {
+      await apiRequest(`/api/v1/transactions/${encodeURIComponent(tx.id)}/reverse`, {
+        method: 'POST',
+        body: JSON.stringify({ clientId, reason: trimmed })
+      });
+      await refreshCloudLedger(false);
+      toast('Compensating reversal recorded. Original entry preserved.');
+    } catch (error) {
+      toast(error.message || 'Could not reverse transaction.');
+    }
+    return;
+  }
+  if (state.transactions.some(item => item.reversedTransactionId === tx.id)) {
+    toast('This entry has already been reversed.');
+    return;
+  }
+  const compensatingType = tx.type === 'credit' ? 'payment' : 'credit';
+  state.transactions.unshift({
+    id: clientId,
+    type: compensatingType,
+    amount: Number(tx.amount),
+    customerName: tx.customerName || '',
+    paymentMethod: tx.paymentMethod || 'Cash',
+    note: `Reversal: ${trimmed}`,
+    reversedTransactionId: tx.id,
+    reversalReason: trimmed,
+    date: localDate(0),
+    createdAt: new Date().toISOString()
+  });
+  persist();
+  renderAll();
+  toast('Compensating reversal recorded. Original entry preserved.');
 }
 function renderMetrics() {
   const today = localDate(0);
@@ -334,9 +383,11 @@ function renderActivityEntries() {
   setText('allEntryCount',`${filtered.length} of ${allActivityEntries().length} entries`);
 }
 function renderCustomers() {
-  const customers = customersWithBalance();
+  const allCustomers = customersWithBalance();
+  const q = String($('customerSearch')?.value || '').trim().toLocaleLowerCase('en-IN');
+  const customers = q ? allCustomers.filter(c => c.name.toLocaleLowerCase('en-IN').includes(q)) : allCustomers;
   const list = $('customerList'); list.replaceChildren();
-  setText('customerTotal', `${customers.length} people`);
+  setText('customerTotal', q ? `${customers.length} of ${allCustomers.length} people` : `${allCustomers.length} people`);
   $('customersEmpty').classList.toggle('hidden', customers.length > 0);
   customers.forEach(customer => {
     const button = document.createElement('button'); button.type='button'; button.className=`customer-button${selectedCustomer===customer.id?' selected':''}`;
@@ -372,6 +423,7 @@ function renderCustomers() {
     const contact = document.createElement('section'); contact.className = 'customer-actions'; detail.appendChild(contact);
     addTextElement(contact,'h4','','Customer account actions');
     const coreActions = document.createElement('div'); coreActions.className='customer-action-row'; contact.appendChild(coreActions);
+    const addCredit = addTextElement(coreActions,'button','account-action-button','Add udhaar'); addCredit.type='button'; addCredit.addEventListener('click',()=>recordCustomerCredit(selected));
     const collect = addTextElement(coreActions,'button','account-action-button','Record payment'); collect.type='button'; collect.disabled=selected.balance<=0; collect.addEventListener('click',()=>recordCustomerPayment(selected));
     const rename = addTextElement(coreActions,'button','account-action-button','Rename customer'); rename.type='button'; rename.addEventListener('click',()=>renameCustomer(selected));
     if (isCloudReady() && selected.id) {
@@ -527,7 +579,7 @@ async function confirmEntry() {
     persist();
     if (isCloudReady()) {
       const queued = { shopId: activeShopId, clientId: tx.id, action: tx.type, amount: tx.amount,
-        customerName: tx.customerName || '', paymentMethod: tx.paymentMethod || 'Cash',
+        customerName: tx.customerName || '', paymentMethod: tx.paymentMethod || 'Cash', note: tx.note || '',
         clientCreatedAt: tx.createdAt, status: 'queued', queuedAt: await nextOutboxSequence() };
       const key = `${activeShopId}:${tx.id}`;
       await putOutbox(queued);
@@ -622,6 +674,12 @@ async function startVoice() {
     setText('inputStatus','Recording up to 25 seconds. Tap Speak again to stop and transcribe. Audio is sent to your configured provider.');
     window.setTimeout(()=>{ if(mediaRecorder?.state==='recording') stopAndTranscribe(); }, Number(runtimeConfig.audioMaxSeconds || 25) * 1000);
   } catch (error) {
+    if (error?.name === 'NotAllowedError' || error?.name === 'PermissionDeniedError') {
+      const msg = 'Microphone permission was denied. Enable mic access in your browser settings, or type your command / use manual buttons in Customers.';
+      setText('inputStatus', msg);
+      toast(msg, true);
+      return;
+    }
     setText('inputStatus',`Dedicated microphone capture unavailable (${error.message}). Using browser fallback.`);
     startBrowserFallback();
   }
@@ -887,6 +945,23 @@ async function saveCustomerContact(customer, phoneValue, optIn) {
     toast('Encrypted contact details saved.');
   } catch(error) { toast(error.message,true); }
 }
+async function recordCustomerCredit(customer) {
+  const raw=window.prompt(`Add udhaar (credit) for ${customer.name}. Amount (₹):`,'');
+  if(raw===null)return;
+  const amount=Number(raw);
+  if(!Number.isFinite(amount)||amount<=0||amount>100000000){toast('Enter a valid amount greater than ₹0.',true);return;}
+  const note=window.prompt('Description / items (optional):','Manual udhaar entry');
+  if(note===null)return;
+  try {
+    const tx=Core.commitIntent({kind:'transaction',action:'credit',amount,customerName:customer.name,paymentMethod:'Cash',note:note.trim()||'Udhaar given'},state);
+    persist();
+    if(isCloudReady()){
+      await putOutbox({shopId:activeShopId,clientId:tx.id,action:tx.type,amount:tx.amount,customerName:tx.customerName,paymentMethod:tx.paymentMethod,note:tx.note||'',clientCreatedAt:tx.createdAt,status:'queued',queuedAt:await nextOutboxSequence()});
+      await scheduleBackgroundSync(); if(navigator.onLine)syncOutbox().catch(error=>console.warn('Customer credit sync pending:',error.message));
+    }
+    renderAll();toast(`Udhaar recorded · ${Core.money(amount)}`);
+  } catch(error){toast(error.message,true);}
+}
 async function recordCustomerPayment(customer) {
   const raw=window.prompt(`Payment received from ${customer.name}. Outstanding: ${Core.money(customer.balance)}. Amount received (₹):`,String(customer.balance));
   if(raw===null)return;
@@ -901,7 +976,7 @@ async function recordCustomerPayment(customer) {
     const tx=Core.commitIntent({kind:'transaction',action:'payment',amount,customerName:customer.name,paymentMethod:method,note:'Customer payment received'},state);
     persist();
     if(isCloudReady()){
-      await putOutbox({shopId:activeShopId,clientId:tx.id,action:tx.type,amount:tx.amount,customerName:tx.customerName,paymentMethod:tx.paymentMethod,clientCreatedAt:tx.createdAt,status:'queued',queuedAt:await nextOutboxSequence()});
+      await putOutbox({shopId:activeShopId,clientId:tx.id,action:tx.type,amount:tx.amount,customerName:tx.customerName,paymentMethod:tx.paymentMethod,note:tx.note||'',clientCreatedAt:tx.createdAt,status:'queued',queuedAt:await nextOutboxSequence()});
       await scheduleBackgroundSync(); if(navigator.onLine)syncOutbox().catch(error=>console.warn('Customer payment sync pending:',error.message));
     }
     renderAll();toast(`Payment recorded · ${Core.money(amount)}`);
@@ -1262,7 +1337,7 @@ $('inventoryRows').addEventListener('click',event=>{const edit=event.target.clos
 $('inventorySearch').addEventListener('input',()=>{const query=$('inventorySearch').value.trim().toLocaleLowerCase();const rows=[...$('inventoryRows').children];rows.forEach(row=>row.hidden=query&&!row.textContent.toLocaleLowerCase().includes(query));});
 $('reportPeriod').addEventListener('change',()=>refreshOperations().catch(error=>toast(error.message,true)));
 $('exportBusinessJson').addEventListener('click',exportBusinessJson);$('exportBusinessCsv').addEventListener('click',exportBusinessCsv);$('importBusinessJson').addEventListener('change',importBusinessJson);
-$('activitySearch').addEventListener('input',renderActivityEntries);$('activityFilter').addEventListener('change',renderActivityEntries);$('customerForm').addEventListener('submit',createCustomer);$('shopProfileForm').addEventListener('submit',saveShopProfile);$('openAccountSettings').addEventListener('click',()=>$('accountMenu').open=true);
+$('activitySearch').addEventListener('input',renderActivityEntries);$('activityFilter').addEventListener('change',renderActivityEntries);$('customerSearch').addEventListener('input',renderCustomers);$('customerForm').addEventListener('submit',createCustomer);$('shopProfileForm').addEventListener('submit',saveShopProfile);$('openAccountSettings').addEventListener('click',()=>$('accountMenu').open=true);
 
 $('shopSelect').addEventListener('change',event=>{ if(event.target.value) selectShop(event.target.value); });
 $('authForm').addEventListener('submit',async event=>{

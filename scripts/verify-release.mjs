@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
-const root=path.resolve(import.meta.dirname,'..');
-const required=['README.md','PRODUCTION-READINESS.md','api/src/server.js','api/src/intent.js','api/src/speech.js','api/src/number-words.js','api/src/language-eval.js','api/test/voice-core.test.js','api/test/fixtures/multilingual-commands.json','web/index.html','web/app.js','web/styles.css','web/public/voice-core.js','web/public/service-worker.js','web/DEMO-SCRIPT.md','LANGUAGE-VALIDATION.md','LANGUAGE-SPEAKER-TEST.csv','db/init/001-bootstrap.sh','db/init/002-schema.sql','db/init/003-business-operations.sql','db/init/004-shop-profile.sql','db/init/005-customer-offline-ids.sql','db/init/006-payment-webhook-idempotency.sql','db/init/007-reminder-unknown-outcome.sql','api/src/numeric.js','api/test/numeric.test.js','ops/backup-postgres.sh','ops/restore-postgres.sh','ops/Caddyfile','SECURITY.md','.github/workflows/ci.yml','.github/dependabot.yml','docker-compose.yml','Dockerfile','.env.example'];
+const __dirname=path.dirname(fileURLToPath(import.meta.url));
+const root=path.resolve(__dirname,'..');
+const required=['README.md','PRODUCTION-READINESS.md','api/src/server.js','api/src/intent.js','api/src/speech.js','api/src/number-words.js','api/src/language-eval.js','api/test/voice-core.test.js','api/test/fixtures/multilingual-commands.json','web/index.html','web/app.js','web/styles.css','web/public/voice-core.js','web/public/service-worker.js','web/DEMO-SCRIPT.md','LANGUAGE-VALIDATION.md','LANGUAGE-SPEAKER-TEST.csv','db/init/001-bootstrap.sh','db/init/002-schema.sql','db/init/003-business-operations.sql','db/init/004-shop-profile.sql','db/init/005-customer-offline-ids.sql','db/init/006-payment-webhook-idempotency.sql','db/init/007-reminder-unknown-outcome.sql','db/init/008-transaction-reversals.sql','api/src/numeric.js','api/test/numeric.test.js','ops/backup-postgres.sh','ops/restore-postgres.sh','ops/Caddyfile','SECURITY.md','.github/workflows/ci.yml','.github/dependabot.yml','docker-compose.yml','docker-compose.local.yml','Dockerfile','.env.example'];
 const missing=required.filter(file=>!fs.existsSync(path.join(root,file)));
 if(missing.length){console.error(`Missing release files: ${missing.join(', ')}`);process.exit(1);}
 const scanRoots=['api','web','db','ops','scripts','.github'];
@@ -19,9 +21,9 @@ function collectFiles(directory){
   }
 }
 for(const directory of scanRoots)collectFiles(directory);
-sourceFiles.push('README.md','SECURITY.md','.env.example','package.json','docker-compose.yml','Dockerfile');
-const rootPrivateEnvFiles=fs.readdirSync(root).filter(file=>file==='.env'||(file.startsWith('.env.')&&file!=='.env.example'));
-const privateEnvFiles=[...rootPrivateEnvFiles,...sourceFiles.filter(file=>/(^|\/)\.env(?:\..+)?$/u.test(file)&&file!=='.env.example')];
+sourceFiles.push('README.md','SECURITY.md','.env.example','package.json','docker-compose.yml','docker-compose.local.yml','Dockerfile');
+const rootPrivateEnvFiles=fs.readdirSync(root).filter(file=>file==='.env'||(file.startsWith('.env.')&&(file!=='.env.example'&&file!=='.env.local.example')));
+const privateEnvFiles=[...rootPrivateEnvFiles,...sourceFiles.filter(file=>/(^|\/)\.env(?:\..+)?$/u.test(file)&&(file!=='.env.example'&&file!=='.env.local.example'))];
 if(privateEnvFiles.length){console.error(`Private environment files are not allowed in a release: ${privateEnvFiles.join(', ')}`);process.exit(1);}
 const secretPatterns=[/sk-proj-[A-Za-z0-9_-]{24,}/u,/rzp_live_[A-Za-z0-9]{14,}/u,/ghp_[A-Za-z0-9]{30,}/u,/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/u,/sb_secret_[A-Za-z0-9_-]{20,}/u];
 const secretFindings=[];
@@ -47,18 +49,4 @@ const sw=fs.readFileSync(path.join(root,'web/public/service-worker.js'),'utf8');
 if(!/dukaan-ledger-outbox/.test(sw)||!/dukaansaathi-server-shell-v8/.test(sw))throw new Error('Service worker cache or offline sync tag is not at the expected release version.');
 process.stdout.write(`${JSON.stringify({ok:true,requiredFiles:required.length,htmlIds:ids.length,syntaxFiles:syntaxFiles.length,hasPackageLock:fs.existsSync(path.join(root,'package-lock.json')),privateEnvFiles:privateEnvFiles.length,secretScan:'passed',note:fs.existsSync(path.join(root,'package-lock.json'))?'Dependency lockfile found.':'No lockfile: transitive dependency versions are not yet reproducible.'},null,2)}\n`);
 
-const shBin = process.platform === 'win32'
-  ? (['C:\\Program Files\\Git\\bin\\sh.exe', 'C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\TeamFoundation\\Team Explorer\\Git\\usr\\bin\\sh.exe'].find(p => fs.existsSync(p)) || 'sh')
-  : 'sh';
-
-for (const file of ['ops/backup-postgres.sh','ops/restore-postgres.sh','db/init/001-bootstrap.sh']) {
-  try {
-    execFileSync(shBin,['-n',path.join(root,file)],{stdio:'pipe'});
-  } catch (err) {
-    if (process.platform === 'win32' && err.code === 'ENOENT') {
-      console.warn(`[WARN] Skipped shell syntax validation for ${file} on Windows (sh not in PATH)`);
-    } else {
-      throw err;
-    }
-  }
-}
+for (const file of ['ops/backup-postgres.sh','ops/restore-postgres.sh','db/init/001-bootstrap.sh']) execFileSync('sh',['-n',path.join(root,file)],{stdio:'pipe'});
