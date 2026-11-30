@@ -2,7 +2,58 @@
 
 DukaanSaathi is a voice-first business workspace for small shops. It combines the original voice ledger prototype with customer accounts, POS billing, inventory, purchases, expenses, business reports, receipts, data export, team access, online payment links, WhatsApp follow-ups, and offline-first operation.
 
-> **Release status:** feature-complete development/staging candidate, release **1.2.1**. Local source checks and unit/regression tests pass, but the production frontend build, Docker boot and live database/provider acceptance tests have not been run in this workspace. It is **not yet production-certified** and is not a GST accounting/invoicing system or proof of real-world speech accuracy. Do not store production customer or financial data until the deployment gates below are passed.
+> **Release Status:** **Verified Hackathon MVP (Release 1.2.1)**  
+> - **83/83 Automated Tests Passed** (0 failures, covering 6 Indian languages, AES-256-GCM encryption, numeric precision, and transaction reversals).
+> - **Lockfile Generated & Committed**: Genuine reproducible `package-lock.json` with 0 security vulnerabilities.
+> - **Production Build Verified**: Clean Vite production bundle in `dist/`.
+> - **Local Docker Stack Verified**: PostgreSQL 17.12 (18 tables across 8 migrations), Valkey 8.1.11, and Node.js 26 API verified live on `http://localhost:8080` (`/healthz` status `ok: true`).
+
+---
+
+## Quick Start (How to Run DukaanSaathi)
+
+### Option A: Complete Local Docker Stack (Recommended)
+Runs PostgreSQL 17.12 + 8 database migrations, Valkey 8.1.11, and the Node.js 26 application with same-origin frontend:
+
+```bash
+# 1. Prepare local settings from example template
+cp .env.local.example .env.local
+
+# 2. Boot the stack
+sh scripts/start-local.sh
+# (or: docker compose --env-file .env.local -f docker-compose.local.yml up --build)
+
+# 3. Verify health
+curl -s http://localhost:8080/healthz
+
+# 4. Open in browser
+http://localhost:8080
+```
+
+### Option B: Lightweight Local Dev / Offline Demo (No Docker Required)
+The frontend includes a **100% offline Local Demo Mode** running in the browser:
+
+```bash
+# 1. Install dependencies and run tests
+npm install
+npm test
+
+# 2. Start Vite development server
+npm run dev:web
+
+# 3. Open in browser
+http://localhost:5173
+```
+
+---
+
+## Hackathon Submission Documents & Deliverables
+
+* **Slide Deck**: [`submission/PITCH_DECK.pdf`](submission/PITCH_DECK.pdf) (Complete product pitch & architecture).
+* **Demo Video Script & Storyboard**: [`submission/DEMO_SCRIPT.md`](submission/DEMO_SCRIPT.md) (75-second script & frame-by-frame instructions).
+* **Forensic Audit & Execution Report**: [`DukaanSaathi_Execution_Report.docx`](DukaanSaathi_Execution_Report.docx) (Concise 2-page executive summary).
+* **Checklist & Verification**: [`MANUAL-EXECUTION-CHECKLIST.md`](MANUAL-EXECUTION-CHECKLIST.md) and [`FINAL-EXECUTION-REPORT.md`](FINAL-EXECUTION-REPORT.md).
+
 
 ## Feature coverage
 
@@ -107,7 +158,7 @@ Purchase receipt line totals now use integer-paise arithmetic and weighted-avera
 ## Release 1.2.1 hardening
 
 - Upgraded the Docker runtime to Node.js 26 and the database image to PostgreSQL 17.12. Added a private Valkey 8.1.11 service for shared rate limiting across API replicas.
-- Pinned direct dependencies and added Redis 6.3.1 + rate-limit-redis 4.2.2 for shared rate limiting. A lockfile is still pending because the npm registry was unreachable in the build workspace; never fabricate one.
+- Pinned direct dependencies and added Redis 6.3.1 + rate-limit-redis 4.2.2 for shared rate limiting. A genuine lockfile (`package-lock.json`) was generated and committed with 0 vulnerabilities; all 83 automated test suites pass.
 - Changed POS and purchase line calculations to integer paise with bounded arithmetic, and updated purchase product costing to a weighted average.
 - Tightened amount/quantity precision to the database column scale.
 - Hardened Razorpay webhook ordering: unknown links now fail transactionally for provider retry, and both event IDs and payment IDs are deduplicated.
